@@ -9,7 +9,7 @@ from memory.mongoDb import connect_to_database, getAllData, insertOrUpdateDataBy
 from src.envController import getUserDatabaseName
 from src.dbControllers.caseControllers import case_exists, get_case, insert_case, update_case
 from src.dbControllers.alertControllers import insert_case_alert
-
+from memory import chromaDb   # vector search index (Reshma)
 _LOCK = threading.RLock()
 
 # Users are kept in memory here and saved to the MongoDB users collection by save().
@@ -132,7 +132,11 @@ def fetch_patent_by_id(app, patent_id: str, user_id: str):
                              "fetch_status": "error", "fetch_error": error})
             except Exception as e:  # noqa: BLE001
                 print(f"ERROR: could not record the failure for {patent_id}: {e}", flush=True)
-
+        if error is None:   # the case is in Mongo: build its search index (never allowed to break the fetch)
+            try:
+                print(f"[memory] {patent_id}: {chromaDb.index_case(patent_id)}", flush=True)
+            except Exception as e:  # noqa: BLE001 - reindex_missing() can retry later
+                print(f"[memory] {patent_id}: indexing skipped ({type(e).__name__}: {e})", flush=True)
         with _LOCK:
             user = USERS.get(user_id)
             if user and error is not None and patent_id not in user["error_patents"]:

@@ -100,7 +100,18 @@ def start_ai_analysis(case_id):
     return jsonify({"success": False,
                     "message": "Some internal error occured. Please try again"}), 500
 
-
+# ---------------- SEARCH CLAIMS BY MEANING (Chroma) ----------------
+@app.route("/api/search-memory", methods=["POST"])
+def search_memory():
+    data = request.get_json(silent=True) or {}
+    user_id = get_user_id()
+    if _blank(user_id) or not c.user_exists(str(user_id).strip()):
+        return jsonify({"success": False, "message": "Unauthorized call"}), 401
+    if _blank(data.get("query")):
+        return jsonify({"success": False, "message": "query is required"}), 400
+    case_id = "" if _blank(data.get("patentId")) else str(data["patentId"]).strip()
+    hits = c.chromaDb.search_cases(str(user_id).strip(), data["query"], case_id, int(data.get("k", 5)))
+    return jsonify({"success": True, "results": hits}), 200
 @app.route("/api/case-status/<case_id>", methods=["GET"])
 def case_status(case_id):
     case_id = case_id.strip().upper()
