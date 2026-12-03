@@ -1,6 +1,6 @@
 {
   "patent_id": "US9710058B2",
-  "fetched_at": "2026-11-28T18:05:06.676702+00:00",
+  "fetched_at": "2026-12-02T14:31:39.158362+00:00",
   "sources": {
     "uspto": null,
     "google_patents": {
@@ -38,9 +38,9 @@
     "message": "Patent details were returned by at least one source."
   },
   "db_insert": {
-    "success": false,
-    "message": "Case US9710058B2 already exists",
+    "success": true,
+    "message": "Case US9710058B2 created successfully",
     "case_id": "US9710058B2",
-    "alert_id": "1795889106842"
+    "alert_id": "1796221899599"
   }
 }
