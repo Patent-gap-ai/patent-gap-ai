@@ -162,9 +162,11 @@ LOCAL_LLM_MODELS = {
 #   max_rounds  : how many times a rejected agent output is fixed and re-run
 #   notes_chars : cap on team rules / confirmed facts copied into a prompt
 #   max_tool_steps : cap on model <-> tool round trips in the tool loop (stops endless tool calling)
+#   max_fetch_retries : extra fetch_by_id calls allowed after a failed fetch/validation (2 = 3 fetches in total)
 COMMITTEE = {
     "model_key": "qwen2.5-1.5b",
     "max_rounds": 2,
     "notes_chars": 2000,
-    "max_tool_steps": 8,
+    "max_tool_steps": 10,          # 3 attempts x (fetch + validate) = 6 calls, plus the final answer, plus slack
+    "max_fetch_retries": 2,
 }

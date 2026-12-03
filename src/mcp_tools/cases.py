@@ -125,10 +125,15 @@ def _has_source_details(source: str, data: Any) -> bool:
     return isinstance(data, str) and bool(data.strip())
 
 
+def _short(error: Any) -> str:
+    """One line, max 200 characters (the USPTO key error is a long multi-line text)."""
+    return " ".join(str(error).split())[:200]
+
+
 def validate_patent_results(
     patent_id: str, source_results: dict[str, Any], source_errors: dict[str, str]
 ) -> dict[str, Any]:
-    """Report which sources returned usable details."""
+    """Report which sources returned usable details. status is SUCCESS or FAILURE."""
     source_status = {
         source: {
             "details_found": _has_source_details(source, source_results.get(source)),
@@ -139,10 +144,22 @@ def validate_patent_results(
     successful_sources = [
         source for source, status in source_status.items() if status["details_found"]
     ]
+    valid = bool(patent_id.strip()) and bool(successful_sources)
+    errors: list[str] = []
+    if not valid:                      # errors are listed only when the validation fails
+        if not patent_id.strip():
+            errors.append("patent_id is missing or empty.")
+        errors += [
+            f"{source}: {_short(status['error'] or 'returned no patent details')}"
+            for source, status in source_status.items()
+            if not status["details_found"]
+        ]
     return {
-        "valid": bool(patent_id.strip()) and bool(successful_sources),
+        "status": "SUCCESS" if valid else "FAILURE",
+        "valid": valid,
         "successful_sources": successful_sources,
         "source_status": source_status,
+        "errors": errors,
         "message": (
             "Patent details were returned by at least one source."
             if successful_sources
@@ -152,10 +169,10 @@ def validate_patent_results(
 
 
 # --------------------------------------------------------------------------
-# Orchestration: fetch from all sources, then validate
+# Orchestration: fetch from all sources (validation is a separate MCP tool)
 # --------------------------------------------------------------------------
 def fetch_patent_details(patent_id: str) -> dict[str, Any]:
-    """Fetch a patent from all sources, then validate the results."""
+    """Fetch a patent from all sources. Does NOT validate: validate_patent_information does that."""
     if not isinstance(patent_id, str) or not patent_id.strip():
         raise ValueError("patent_id must be a non-empty string.")
 
@@ -178,9 +195,7 @@ def fetch_patent_details(patent_id: str) -> dict[str, Any]:
         "patent_id": normalized_id,
         "fetched_at": datetime.now(timezone.utc).isoformat(),
         "sources": source_results,
-        "validation": validate_patent_results(
-            normalized_id, source_results, source_errors
-        ),
+        "source_errors": source_errors,       # the validation tool reads these
     }
 
 
@@ -189,12 +204,13 @@ def fetch_patent_details(patent_id: str) -> dict[str, Any]:
 # --------------------------------------------------------------------------
 @mcp.tool()
 def fetch_by_id(patent_id: str) -> str:
-    """Fetch one patent by its id from USPTO, Google Patents and Free Patents Online,
-    validate the results, and return everything as a JSON string."""
+    """Fetch one patent by its id from USPTO, Google Patents and Free Patents Online and return
+    everything as a JSON string. This tool only fetches; it does NOT validate. Pass the result to
+    validate_patent_information next."""
     try:
         with contextlib.redirect_stdout(sys.stderr):      # stray print() in fetchers must not hit MCP stdout
             result = fetch_patent_details(patent_id)
-        _LAST_FETCH[result["patent_id"]] = result         # remembered for create_patent
+        _LAST_FETCH[result["patent_id"]] = result         # remembered for create_patent (a retry replaces it)
         return json.dumps(result, default=str, ensure_ascii=False)
     except Exception as exc:  # noqa: BLE001 - returned as JSON so the caller can read it
         failed = {"status": "ERROR", "patent_id": patent_id, "error": f"{type(exc).__name__}: {exc}"}
@@ -203,8 +219,37 @@ def fetch_by_id(patent_id: str) -> str:
 
 
 @mcp.tool()
+def validate_patent_information(patent_json: str) -> str:
+    """Validate the patent JSON string returned by fetch_by_id. It checks that at least one source
+    returned usable patent details. Returns a JSON string with "status" (SUCCESS or FAILURE),
+    "valid" (true/false), "successful_sources", "source_status", "errors" and "message"."""
+    try:
+        patent: Any = json.loads(patent_json)
+    except (TypeError, json.JSONDecodeError) as exc:
+        reason = getattr(exc, "msg", str(exc))
+        return json.dumps({"status": "FAILURE", "valid": False, "errors": [f"Invalid JSON: {reason}"]})
+    if not isinstance(patent, dict):
+        return json.dumps({"status": "FAILURE", "valid": False,
+                           "errors": ["Patent information must be a JSON object."]})
+    if patent.get("status") == "ERROR":                  # fetch_by_id failed: nothing to validate
+        return json.dumps({"status": "FAILURE", "valid": False,
+                           "errors": [f"Fetch failed: {patent.get('error', 'unknown error')}"]})
+
+    sources = patent.get("sources") if isinstance(patent.get("sources"), dict) else {}
+    errors = patent.get("source_errors") if isinstance(patent.get("source_errors"), dict) else {}
+    result = validate_patent_results(str(patent.get("patent_id") or ""), sources, errors)
+
+    # Attach the verdict to the fetch it was run on, so create_patent can read it from this process.
+    key = str(patent.get("patent_id") or "").strip().upper()
+    stored = _LAST_FETCH.get(key)
+    if stored is not None and stored.get("fetched_at") == patent.get("fetched_at"):
+        stored["validation"] = result
+    return json.dumps(result, ensure_ascii=False)
+
+
+@mcp.tool()
 def create_patent(patent_id: str) -> str:
-    """Insert the patent that fetch_by_id just returned into the database as a new case, then save the
+    """Insert the patent that fetch_by_id returned and validate_patent_information accepted into the database as a new case, then save the
     outcome (success or failure) as an alert. Call it only after fetch_by_id for the same patent id.
     Returns a JSON string with "success" (true/false) and a "message"."""
     key = (patent_id or "").strip().upper()
@@ -219,8 +264,12 @@ def create_patent(patent_id: str) -> str:
             message = f"Case {label} was not created: nothing was fetched yet, call fetch_by_id first."
         elif fetched.get("status") == "ERROR":
             message = f"Case {label} was not created: the fetch failed ({fetched.get('error')})."
-        elif not fetched.get("validation", {}).get("valid", False):
-            message = f"Case {label} was not created: no source returned usable patent details."
+        elif "validation" not in fetched:
+            message = (f"Case {label} was not created: no validation result for the latest fetch "
+                       "(it returned no usable data, or validate_patent_information was not called).")
+        elif not fetched["validation"].get("valid", False):
+            reasons = "; ".join(fetched["validation"].get("errors", []))[:300]
+            message = f"Case {label} was not created: validation failed ({reasons or 'no usable patent details'})."
         elif not user_id:
             message = f"Case {label} was not created: no user id was given to the MCP server."
         else:
@@ -297,8 +346,9 @@ def get_candidate_patent(patent_id: str = "US20240012345A1") -> str:
 
 
 # @mcp.tool()
-def validate_patent_information(patent_json: str) -> str:
-    """Validate that a patent JSON object contains the required fields."""
+def validate_required_fields(patent_json: str) -> str:
+    """OLD hardcoded-patent validator (required-fields check), kept for later. Renamed so it does not
+    clash with the real validate_patent_information tool above."""
     required_fields = ["patent_id", "title", "inventors", "filing_date", "abstract", "claims"]
 
     try:

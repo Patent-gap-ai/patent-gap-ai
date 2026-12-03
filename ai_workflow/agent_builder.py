@@ -103,7 +103,7 @@ CODE_ONLY_TOOLS = {"create_patent"}
 # The workflow
 # ---------------------------------------------------------------------------
 class PatentAgent:
-    """A tool-calling loop over MCP tools. Only fetch_by_id is used; the committee is commented out."""
+    """A tool-calling loop over two MCP tools: fetch_by_id, then validate_patent_information (with retries)."""
 
     def __init__(self, model: Any, log: Callable[[str], None] = print):
         self.model = model
@@ -159,6 +159,25 @@ class PatentAgent:
         except Exception as exc:  # noqa: BLE001 - fed back to the model instead of crashing the run
             return f"ERROR: {type(exc).__name__}: {exc}"
 
+    @staticmethod
+    def _fetch_summary(text: str) -> tuple[str, bool]:
+        """Return (what the model is shown, has_data) for a fetch_by_id result.
+        The fetched JSON can be hundreds of KB (3 sources), far more than a small model's context, so the
+        model only sees a short summary. The full JSON stays in the trace and is what the validate tool gets."""
+        data = PatentAgent._json_object(text)
+        if data is None or data.get("status") == "ERROR" or text.startswith("ERROR:"):
+            return text[:500], False
+        sources = data.get("sources") if isinstance(data.get("sources"), dict) else {}
+        found = {name: bool(value) for name, value in sources.items()}
+        errors = data.get("source_errors") if isinstance(data.get("source_errors"), dict) else {}
+        summary = {"patent_id": data.get("patent_id"), "fetched_at": data.get("fetched_at"),
+                   "sources_with_data": [n for n, ok in found.items() if ok],
+                   "sources_without_data": [n for n, ok in found.items() if not ok],
+                   "source_errors": {n: " ".join(str(e).split())[:120] for n, e in errors.items()},
+                   "note": "Full patent JSON is held by the system. Call validate_patent_information next; "
+                           "the system attaches the complete, unmodified JSON."}
+        return json.dumps(summary), any(found.values())
+
     async def _run_tool_loop(self, patent_id: str, user_id: str) -> dict:
         project_root = Path(__file__).resolve().parents[1]
         server_params = StdioServerParameters(
@@ -183,10 +202,31 @@ class PatentAgent:
                     {"role": "user", "content": TOOL_AGENT_USER_PROMPT.format(patent_id=patent_id)},
                 ]
                 capped = True
+                max_fetches = 1 + COMMITTEE["max_fetch_retries"]      # first fetch + the retries
+                fetches = 0
+                latest_fetch: str | None = None       # full text of the newest successful fetch_by_id result
+                attempt_done = False                  # newest attempt has a verdict (validated, or no data)
+                succeeded = False                     # newest validation returned SUCCESS
+                finished = False                      # no more tools: the next model reply is the final answer
                 for steps in range(1, COMMITTEE["max_tool_steps"] + 1):
                     message = await asyncio.to_thread(                               # 4 + 5
-                        self.model.chat_message, messages, tools=tools, options={"temperature": 0})
-                    calls = message.get("tool_calls") or []
+                        self.model.chat_message, messages,
+                        tools=None if finished else tools, options={"temperature": 0})
+                    calls = [] if finished else (message.get("tool_calls") or [])
+                    if not calls and not finished:
+                        # A small model often stops early (e.g. replies with text right after the fetch and
+                        # never validates). The code then makes the call the prompt requires, so the
+                        # fetch -> validate -> retry sequence does not depend on the model remembering it.
+                        if fetches == 0 or (attempt_done and not succeeded and fetches < max_fetches):
+                            forced = ("fetch_by_id", {"patent_id": patent_id})
+                        elif latest_fetch is not None and not attempt_done:
+                            forced = ("validate_patent_information", {"patent_json": latest_fetch})
+                        else:
+                            forced = None
+                        if forced:
+                            self.log(f"  step {steps}: model stopped early, the code calls {forced[0]}")
+                            calls = [{"function": {"name": forced[0], "arguments": forced[1]}}]
+                            message = {"role": "assistant", "content": "", "tool_calls": calls}
                     if not calls:                                                    # 6
                         final_text = (message.get("content") or "").strip()
                         capped = False
@@ -196,16 +236,36 @@ class PatentAgent:
                         fn = call.get("function", {})
                         name = fn.get("name", "")
                         args = self._clean_arguments(fn.get("arguments", {}), schemas.get(name))
-                        self.log(f"  step {steps}: model called {name}")
-                        text = await self._call_tool(session, schemas, name, args)
-                        trace.append({"step": steps, "tool": name, "arguments": args,
+                        shown = None                                                 # what the model reads back
+                        if name == "fetch_by_id" and fetches >= max_fetches:
+                            text = (f"ERROR: fetch limit reached ({max_fetches} fetches). "
+                                    "Stop and report the last validation result.")
+                            self.log(f"  step {steps}: fetch_by_id refused (limit reached)")
+                        elif name == "validate_patent_information" and latest_fetch is None:
+                            text = "ERROR: nothing to validate. Call fetch_by_id first."
+                        else:
+                            if name == "validate_patent_information":
+                                # the validator always gets the exact fetched JSON, never the model's copy
+                                args = {"patent_json": latest_fetch}
+                            self.log(f"  step {steps}: model called {name}")
+                            text = await self._call_tool(session, schemas, name, args)
+                            if name == "fetch_by_id":
+                                fetches += 1
+                                shown, has_data = self._fetch_summary(text)
+                                failed = text.startswith("ERROR:") or not has_data
+                                latest_fetch = None if failed else text
+                                attempt_done, succeeded = failed, False      # no data -> no validation needed
+                            elif name == "validate_patent_information":
+                                result = self._json_object(text) or {}
+                                attempt_done, succeeded = True, bool(result.get("valid"))
+                        trace.append({"step": steps, "tool": name, "arguments": args if name != "validate_patent_information"
+                                      else {"patent_json": "<full fetched JSON, attached by the system>"},
                                       "result": text, "error": text.startswith("ERROR:")})
-                        messages.append({"role": "tool", "tool_name": name, "content": text})   # 8
-                    # The fetched JSON can be large (3 sources). Do not send it back to the model:
-                    # once fetch_by_id has succeeded we already have everything we need.
-                    if any(x["tool"] == "fetch_by_id" and not x["error"] for x in trace):
-                        capped = False
-                        break
+                        messages.append({"role": "tool", "tool_name": name, "content": shown or text})   # 8
+                    # Stop offering tools once validation succeeded, or the last allowed fetch has its verdict.
+                    # The model then gets one more call, without tools, to write the final answer.
+                    if succeeded or (attempt_done and fetches >= max_fetches):
+                        finished = True
                     # 9: loop again, unless the for-loop runs out of steps (the cap)
 
                 # 9b: the model has called fetch_by_id. Now THIS CODE calls the create_patent tool on the same
@@ -418,8 +478,9 @@ class PatentAgent:
 
     # -- the whole flow --------------------------------------------------------
     async def run(self, patent_id: str, user_id: str) -> dict:
-        """Let the model call fetch_by_id, save the result with create_patent, and return the fetched JSON
-        plus a "db_insert" entry with the outcome of the save. The output is taken from the tool trace,
+        """Let the model call fetch_by_id and validate_patent_information (re-fetching up to
+        COMMITTEE["max_fetch_retries"] more times when an attempt fails), save the result with create_patent,
+        and return the fetched JSON plus "validation", "fetch_attempts" and a "db_insert" entry. The output is taken from the tool trace,
         not from the model's words."""
         loop = await self._run_tool_loop(patent_id, user_id)
         calls = [t for t in loop["trace"] if t["tool"] == "fetch_by_id" and not t["error"]]
@@ -429,6 +490,10 @@ class PatentAgent:
         data = self._json_object(calls[-1]["result"])
         if data is None:
             raise RuntimeError("fetch_by_id did not return a JSON object")
+        checks = [t for t in loop["trace"] if t["tool"] == "validate_patent_information" and not t["error"]]
+        data["validation"] = (self._json_object(checks[-1]["result"]) if checks else None) or {
+            "status": "FAILURE", "valid": False, "errors": ["validate_patent_information was not called."]}
+        data["fetch_attempts"] = sum(t["tool"] == "fetch_by_id" and not t["error"] for t in loop["trace"])
 
         saves = [t for t in loop["trace"] if t["tool"] == "create_patent"]
         if not saves:      # should not happen: the code calls create_patent after every fetch
