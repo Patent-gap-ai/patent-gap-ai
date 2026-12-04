@@ -108,7 +108,7 @@ def get_system_info() -> dict:
 # ---------------------------------------------------------------------------
 # Compatibility checks
 # ---------------------------------------------------------------------------
-def _check_compatibility(cfg: dict, info: dict) -> dict:
+#def _check_compatibility(cfg: dict, info: dict) -> dict:
     """
     Decide whether one model fits the machine.
 
@@ -130,6 +130,68 @@ def _check_compatibility(cfg: dict, info: dict) -> dict:
     return {"compatible": False, "mode": None,
             "reason": f"needs {cfg['min_ram_gb']} GB RAM or {cfg['min_vram_gb']} GB GPU memory"}
 
+#
+
+def _check_compatibility(cfg: dict, info: dict) -> dict:
+    """
+    Check whether a model can safely run on the current system.
+
+    GPU is preferred when sufficient GPU memory is available.
+    CPU is used as fallback when sufficient system RAM is available.
+    """
+
+    required_vram = cfg["min_vram_gb"]
+    required_ram = cfg["min_ram_gb"]
+
+    # 1. Check GPU compatibility
+    if info["gpu_type"] in ("cuda", "mps"):
+
+        available_vram = info["vram_gb"]
+
+        if available_vram >= required_vram:
+
+            return {
+                "compatible": True,
+                "mode": "gpu",
+                "reason": (
+                    f"Sufficient GPU memory: "
+                    f"{available_vram:.1f} GB available, "
+                    f"{required_vram} GB required"
+                )
+            }
+
+    # 2. Check currently available system RAM
+    available_ram = info["ram_available_gb"]
+
+    usable_ram = max(
+        0,
+        available_ram - RAM_SAFETY_MARGIN_GB
+    )
+
+    if usable_ram >= required_ram:
+
+        return {
+            "compatible": True,
+            "mode": "cpu",
+            "reason": (
+                f"Sufficient available RAM: "
+                f"{usable_ram:.1f} GB usable, "
+                f"{required_ram} GB required"
+            )
+        }
+
+    # 3. Neither GPU nor CPU has sufficient resources
+    return {
+        "compatible": False,
+        "mode": None,
+        "reason": (
+            f"Insufficient resources. "
+            f"Available RAM: {available_ram:.1f} GB, "
+            f"available GPU memory: {info['vram_gb']:.1f} GB. "
+            f"Required RAM: {required_ram} GB, "
+            f"required GPU memory: {required_vram} GB."
+        )
+    }
 
 # ---------------------------------------------------------------------------
 # Listing

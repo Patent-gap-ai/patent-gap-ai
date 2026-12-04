@@ -57,6 +57,9 @@ TITLE_SIMILARITY_THRESHOLD = 0.85
 TITLE_SIMILARITY_THRESHOLD = 0.85
 MAX_SEARCH_ATTEMPTS = 5
 
+SEARCH_TIMEOUT = 10
+DEFAULT_LLM_DELAY = 3
+
 SESSION_HEADERS = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
     'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
@@ -78,7 +81,7 @@ def _tqdm(iterable, **kwargs):
         disable = not sys.stdout.isatty() or threading.current_thread() is not threading.main_thread()
     return tqdm(iterable, disable=disable, **kwargs)
 
-OURCES = [
+SOURCES = [
     {
         'title': 'Free Patents Online',
         'search_url': 'https://www.freepatentsonline.com/result.html',

@@ -46,7 +46,10 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 # from ai_workflow.board import ClaimBoard, Element, Feature, Verdict
-from ai_workflow.model_loader import load_model
+# from ai_workflow.model_loader import load_model
+
+from ai_workflow.model_manager import model_manager
+
 from ai_workflow.static_prompts import TOOL_AGENT_SYSTEM_PROMPT, TOOL_AGENT_USER_PROMPT
 # from ai_workflow.static_prompts import SCHEMAS, SYSTEM_PROMPTS, USER_BUILDERS   # committee (commented out for now)
 from settings import COMMITTEE
@@ -504,7 +507,15 @@ class PatentAgent:
         return data
 
 
+# def build_agent(model_key: str | None = None) -> PatentAgent:
+#    """Load a local model with model_loader and create the agents on it."""
+#    model = load_model(model_key=model_key or COMMITTEE["model_key"])
+#    return PatentAgent(model)
+
 def build_agent(model_key: str | None = None) -> PatentAgent:
-    """Load a local model with model_loader and create the agents on it."""
-    model = load_model(model_key=model_key or COMMITTEE["model_key"])
+
+    model = model_manager.get_model(
+        model_key=model_key
+    )
+
     return PatentAgent(model)

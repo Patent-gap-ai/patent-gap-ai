@@ -639,7 +639,7 @@ def _persist_extracted_products(
 
         #***********product search configuration and searchProductSources*******
 
-        def resolve_product_search_max_results(search_limitations: dict | None) -> int:
+def resolve_product_search_max_results(search_limitations: dict | None) -> int:
     """Max product URLs to fetch/analyze; override via search_limitations.max_product_results."""
     if not search_limitations:
         return DEFAULT_PRODUCT_SEARCH_MAX_RESULTS
