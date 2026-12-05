@@ -181,3 +181,62 @@ def start_analysis_thread(app, case_id: str):
         return True, None
     except Exception as e:
         return False, str(e)
+
+# ---------------- Bulk fetch by ID ----------------
+def clean_patent_ids(raw_ids) -> list:
+    """Strip, upper-case, drop blanks and duplicates (keeps the file order)."""
+    seen, cleaned = set(), []
+    for raw in raw_ids:
+        pid = str(raw).strip().upper().replace(".", "")
+        if pid in ("", "NAN", "NONE", "NULL") or pid in seen:
+            continue
+        seen.add(pid)
+        cleaned.append(pid)
+    return cleaned
+
+
+def bulk_fetch_running(user_id: str) -> bool:
+    """True if this user already has a bulk fetch thread alive."""
+    return any(t.name == f"bulk-{user_id}" and t.is_alive() for t in threading.enumerate())
+
+
+def bulk_fetch_by_ids(app, patent_ids: list, user_id: str):
+    """Runs inside ONE background thread: fetches the patents one after another."""
+    with app.app_context():
+        user = USERS.get(user_id)
+        if user is None:
+            return
+        user["fetching_patents"] = list(patent_ids)
+        user["error_patents"] = []
+        save()
+        for patent_id in patent_ids:
+            try:
+                result = parent_patent_info_fetching(app, patent_id, user_id)   # Jinsy's function
+                if isinstance(result, tuple):          # (body, status) style return
+                    result = result[0]
+                if isinstance(result, dict) and result.get("success") is False:
+                    raise Exception(result.get("message") or "Fetch failed")
+            except Exception as e:
+                print(f"ERROR: bulk fetch failed for {patent_id}: {e}", flush=True)
+                user["error_patents"].append(patent_id)
+            finally:
+                if patent_id in user["fetching_patents"]:
+                    user["fetching_patents"].remove(patent_id)
+                save()
+        print(f"LOG: bulk fetch finished for {user_id}: {len(patent_ids)} ids, "
+              f"{len(user['error_patents'])} errors", flush=True)
+
+
+def start_bulk_fetch_thread(app, patent_ids: list, user_id: str):
+    """Create and start the bulk thread. Returns (ok, error)."""
+    try:
+        thread = threading.Thread(
+            target=bulk_fetch_by_ids,
+            name=f"bulk-{user_id}",
+            args=(app, patent_ids, user_id),
+            daemon=True,
+        )
+        thread.start()
+        return True, None
+    except Exception as e:
+        return False, str(e)

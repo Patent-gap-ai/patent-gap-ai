@@ -1,6 +1,7 @@
 from flask import Flask, request, jsonify
 from flask_cors import CORS
-
+import io
+import pandas as pd
 import controller as c
 
 app = Flask(__name__)
@@ -176,6 +177,65 @@ def search_memory():
     hits = c.chromaDb.search_cases(str(user_id).strip(), data["query"], case_id, int(data.get("k", 5)))
     return jsonify({"success": True, "results": hits}), 200
 
+# ---------------- BULK FETCH BY ID ----------------
+MAX_BULK_ROWS = 1000
+
+@app.route("/api/bulk-fetch", methods=["POST"])
+def bulk_fetch():
+    user_id = get_user_id()
+    if _blank(user_id):
+        return jsonify({"success": False, "message": "Invalid User ID"}), 409
+    user_id = str(user_id).strip()
+    if not c.user_exists(user_id):
+        return jsonify({"success": False, "message": "Unauthorized call"}), 401
+    if c.bulk_fetch_running(user_id):
+        return jsonify({"success": False, "message": "A bulk fetch is already running"}), 409
+
+    # file checks
+    file = request.files.get("file")
+    if file is None:
+        return jsonify({"success": False, "message": "No file provided"}), 400
+    filename = (file.filename or "").lower()
+    if not filename.endswith((".csv", ".xlsx", ".xls")):
+        return jsonify({"success": False, "message": "Invalid file type"}), 400
+    file_bytes = file.read()
+    if not file_bytes:
+        return jsonify({"success": False, "message": "File is empty"}), 400
+
+    # read file + check headers (first two columns must be patent_id, title)
+    try:
+        reader = pd.read_csv if filename.endswith(".csv") else pd.read_excel
+        df = reader(io.BytesIO(file_bytes), dtype=str, keep_default_na=False)
+    except Exception as e:
+        return jsonify({"success": False, "message": f"Failed to read file: {e}"}), 400
+    if df.shape[1] < 2:
+        return jsonify({"success": False, "message": "File does not have required headers"}), 400
+    headers = [str(h).strip().lower() for h in df.columns[:2]]
+    if headers != ["patent_id", "title"]:
+        return jsonify({"success": False,
+                        "message": "File headers must start with ['patent_id', 'title']"}), 400
+
+    # clean ids, skip the ones that already exist
+    patent_ids = c.clean_patent_ids(df.iloc[:, 0].tolist())
+    if not patent_ids:
+        return jsonify({"success": False, "message": "No valid patent IDs found in file"}), 400
+    if len(patent_ids) > MAX_BULK_ROWS:
+        return jsonify({"success": False,
+                        "message": f"Too many patents. Maximum is {MAX_BULK_ROWS} per file"}), 400
+    skipped = [pid for pid in patent_ids if c.patent_exists(pid)]
+    to_fetch = [pid for pid in patent_ids if pid not in skipped]
+    if not to_fetch:
+        return jsonify({"success": False, "message": "All patents already exist"}), 409
+
+    started, err = c.start_bulk_fetch_thread(app, to_fetch, user_id)
+    if started:
+        return jsonify({"success": True,
+                        "message": f"Bulk fetching of {len(to_fetch)} patents has begun",
+                        "queued": len(to_fetch),
+                        "skipped_existing": skipped}), 202
+    print(f"ERROR: bulk thread start failed: {err}")
+    return jsonify({"success": False,
+                    "message": "Some internal error occured. Please try again"}), 500
 
 if __name__ == "__main__":
     app.run(port=5001, debug=True, use_reloader=False)
