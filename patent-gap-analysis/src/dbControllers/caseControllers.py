@@ -64,3 +64,32 @@ def case_exists(case_id: str) -> bool:
 def update_case(case_id: str, fields: dict[str, Any]) -> bool:
     return updateDataById(connect_to_database(), _collection(), dict(fields),
                           str(case_id).strip().upper())
+
+
+def stale_run_filter(cutoff: datetime) -> dict[str, Any]:
+    """Mongo filter for analyses marked "running" whose last sign of life is older than `cutoff`.
+
+    The last sign of life is analysis_heartbeat_at; a run without one (started by older code) falls back
+    to analysis_started_at, and a run with neither counts as stale."""
+    return {"analysis_status": "running", "$or": [
+        {"analysis_heartbeat_at": {"$lt": cutoff}},
+        {"analysis_heartbeat_at": {"$exists": False}, "analysis_started_at": {"$lt": cutoff}},
+        {"analysis_heartbeat_at": {"$exists": False}, "analysis_started_at": {"$exists": False}},
+    ]}
+
+
+def mark_interrupted_analyses(cutoff: datetime, message: str) -> list[str]:
+    """Set every stale "running" analysis (see stale_run_filter) to "error" and return their case ids.
+
+    Each case is changed with one atomic update whose filter repeats the stale check, so a run that sent a
+    heartbeat in the meantime (a live run in another server process) is never touched."""
+    collection = connect_to_database()[_collection()]
+    changed = []
+    for case in collection.find(stale_run_filter(cutoff), {"_id": 1}):
+        result = collection.update_one(
+            {"_id": case["_id"], **stale_run_filter(cutoff)},
+            {"$set": {"analysis_status": "error", "analysis_error": message,
+                      "analysis_interrupted_at": datetime.now(), "last_updated": datetime.now()}})
+        if result.modified_count:
+            changed.append(str(case["_id"]))
+    return changed

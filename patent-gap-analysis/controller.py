@@ -10,7 +10,8 @@ from pathlib import Path
 from main import parent_patent_info_fetching   # Jinsy's function
 from memory.mongoDb import connect_to_database, getAllData, insertOrUpdateDataById
 from src.envController import getUserDatabaseName
-from src.dbControllers.caseControllers import case_exists, get_case, insert_case, is_failed_fetch, update_case
+from src.dbControllers.caseControllers import (case_exists, get_case, insert_case, is_failed_fetch,
+                                               mark_interrupted_analyses, update_case)
 from src.dbControllers.alertControllers import insert_case_alert
 from memory import chromaDb   # vector search index (Reshma)
 _LOCK = threading.RLock()
@@ -196,18 +197,55 @@ def start_fetch_thread(app, patent_id: str, user_id: str):
 
 # ---------------- Similarity analysis (POST /api/similarity-analysis-live/<case_id>) ----------------
 _RUNNING: set[str] = set()                 # cases with an analysis thread in THIS process
-STALE_RUN_HOURS = 6                        # a "running" status older than this is from a crashed run
+
+# Heartbeat: while an analysis runs, a helper thread writes analysis_heartbeat_at to the case every
+# HEARTBEAT_SECONDS. A "running" case whose last heartbeat is older than STALE_AFTER_SECONDS belongs to a
+# process that died (crash, restart, killed worker). This works the same with one or many server processes,
+# because it only reads what is stored in MongoDB.
+HEARTBEAT_SECONDS = 60
+STALE_AFTER_SECONDS = 180                  # 3 missed heartbeats
+INTERRUPTED_MESSAGE = "Interrupted: the server process stopped during the analysis. Start it again."
+
+
+def _last_sign_of_life(case: dict):
+    """The newest proof that the run was alive: the heartbeat, or the start time for runs without one."""
+    beat = case.get("analysis_heartbeat_at")
+    return beat if isinstance(beat, dt) else case.get("analysis_started_at")
 
 
 def analysis_running(case: dict) -> bool:
-    """True if an analysis for this case is running now (a status left by a crashed process does not count)."""
+    """True if an analysis for this case is running now (a status left by a dead process does not count)."""
     case_id = str(case.get("_id") or "").upper()
     if case_id in _RUNNING:
         return True
     if case.get("analysis_status") != "running":
         return False
-    started = case.get("analysis_started_at")
-    return isinstance(started, dt) and (dt.now() - started).total_seconds() < STALE_RUN_HOURS * 3600
+    last = _last_sign_of_life(case)
+    return isinstance(last, dt) and (dt.now() - last).total_seconds() < STALE_AFTER_SECONDS
+
+
+def recover_interrupted_analyses() -> list[str]:
+    """Run at server start: mark analyses left "running" by a dead process as "error", so the user sees what
+    happened. Safe with several server processes: only runs whose heartbeat stopped are changed."""
+    try:
+        cutoff = dt.fromtimestamp(time.time() - STALE_AFTER_SECONDS)
+        changed = mark_interrupted_analyses(cutoff, INTERRUPTED_MESSAGE)
+        if changed:
+            print(f"[similarity] marked {len(changed)} interrupted analysis run(s) as error: "
+                  f"{', '.join(changed)}", flush=True)
+        return changed
+    except Exception as e:  # noqa: BLE001 - must never stop the server from starting
+        print(f"[similarity] could not check for interrupted analyses: {e}", flush=True)
+        return []
+
+
+def _heartbeat(case_id: str, stop: threading.Event) -> None:
+    """Write analysis_heartbeat_at every HEARTBEAT_SECONDS until `stop` is set (the run has ended)."""
+    while not stop.wait(HEARTBEAT_SECONDS):
+        try:
+            update_case(case_id, {"analysis_heartbeat_at": dt.now()})
+        except Exception as e:  # noqa: BLE001 - one missed beat is fine; the next one retries
+            print(f"[similarity] {case_id}: heartbeat not saved: {e}", flush=True)
 
 
 def run_similarity_analysis(app, case_id: str, user_id: str, overrides: dict | None = None):
@@ -217,10 +255,17 @@ def run_similarity_analysis(app, case_id: str, user_id: str, overrides: dict | N
 
     case_id = case_id.strip().upper()
     started = time.time()
-    update_case(case_id, {"analysis_status": "running", "analysis_started_at": dt.now(),
-                          "analysis_error": "", "analysis_started_by": user_id})
     result: dict = {}
+    stop_heartbeat = threading.Event()
     try:
+        # Inside the try: if this write fails (e.g. MongoDB unreachable), the finally block still
+        # runs and releases the case from _RUNNING, so the case is not blocked until a restart.
+        now = dt.now()
+        update_case(case_id, {"analysis_status": "running", "analysis_started_at": now,
+                              "analysis_heartbeat_at": now, "analysis_error": "",
+                              "analysis_started_by": user_id})
+        threading.Thread(target=_heartbeat, args=(case_id, stop_heartbeat),
+                         name=f"heartbeat-{case_id}", daemon=True).start()
         with app.app_context():
             agent = build_similarity_agent(log=lambda m: print(f"[similarity] {case_id}{m}", flush=True))
             result = asyncio.run(agent.run(case_id, user_id, overrides or {}))
@@ -229,14 +274,19 @@ def run_similarity_analysis(app, case_id: str, user_id: str, overrides: dict | N
             "analysis_status": "completed" if ok else "error",
             "analysis_error": "" if ok else result.get("error", "analysis failed"),
             "analysis_time_taken": f"{time.time() - started:.1f}s",
-            "analysis_models": model_manager_status(),
+            # tool-server tasks (claim_extraction, claim_comparison, ...) + this process's orchestrator
+            "analysis_models": {**(result.get("models") or {}), **model_manager_status()},
         })
     except Exception as e:  # noqa: BLE001 - recorded on the case, never lost
         result = {"status": "FAILURE", "error": f"{type(e).__name__}: {e}"}
-        update_case(case_id, {"analysis_status": "error", "analysis_error": result["error"],
-                              "analysis_time_taken": f"{time.time() - started:.1f}s"})
         print(f"[similarity] {case_id} -> ERROR: {result['error']}", flush=True)
+        try:   # the database may be the thing that failed: never let this write hide the error
+            update_case(case_id, {"analysis_status": "error", "analysis_error": result["error"],
+                                  "analysis_time_taken": f"{time.time() - started:.1f}s"})
+        except Exception as db_error:  # noqa: BLE001
+            print(f"[similarity] {case_id}: could not save the error status: {db_error}", flush=True)
     finally:
+        stop_heartbeat.set()                   # the run is over: stop proving it is alive
         _RUNNING.discard(case_id)
         try:   # keep the full run (including the tool trace) for debugging, like main.py does for fetches
             out = Path("output") / f"{case_id}_similarity.json"
@@ -273,3 +323,6 @@ def start_similarity_thread(app, case_id: str, user_id: str, overrides: dict | N
 def start_analysis_thread(app, case_id: str, user_id: str = ""):
     case = get_case(case_id) or {}
     return start_similarity_thread(app, case_id, user_id or case.get("created_by", ""), {})
+
+# Server start (python app.py, or each gunicorn worker): clear analyses left "running" by a dead process.
+recover_interrupted_analyses()

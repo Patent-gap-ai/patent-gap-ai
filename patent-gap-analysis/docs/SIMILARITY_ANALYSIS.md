@@ -90,7 +90,8 @@ the real MCP server over stdio with a "lazy" model that calls no tools and an "a
 
 Apify retail search, retail search-parameter generation, product manuals enrichment,
 search-strategy regeneration, the feature matrix (`feature_matrix.py`), the RAG shortlist,
-OpenAI embeddings (scoring uses TF-IDF; `scorer.py` uses OpenAI only if Backend's
-`data_processor` is present), audit log entries, and portfolio analysis (`/api/portfolio-analysis`).
+OpenAI embeddings (`scorer.py` scores with a local Ollama embedding model, `settings.EMBEDDINGS`, falling
+back to OpenAI if Backend's `data_processor` is present, then TF-IDF; each score row records its
+`score_method`; calibrate the embedding floor with `python calibrate_embeddings.py CASE_ID ...`), audit log entries, and portfolio analysis (`/api/portfolio-analysis`).
 `src/products/productController.py` and `src/patents/patentController.py` are unused raw copies of
 Backend code. The new code does not import them.

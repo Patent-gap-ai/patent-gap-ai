@@ -7,6 +7,7 @@ from src.structures.documents import getDocumentsByCaseId
 from difflib import SequenceMatcher
 from src.envController import getCaseDatabaseName as _env_case_db_name
 from src.analysis.scorer import score_infringement_matrix_entry
+from src.analysis.match_labels import label_entry_matches, reference_texts
 from src.analysis.infringement_score_filters import (
     CLAIM_SIMILARITY_THRESHOLD,
     apply_infringement_filters_to_case,
@@ -1040,11 +1041,22 @@ def get_infringement_chart(case_id=None, case_data=None, persist=True):
     if len(infringements) == 0:
         return _chart_error('NO_INFRINGEMENTS')
 
+    # reference claim text per ref_claim_index, to pair each LLM match with its word score (match_labels.py)
+    texts_by_flag = {"original": reference_texts(claims_original_list, "original"),
+                     "market": reference_texts(claims_original_list, "market")}
+
     if _can_serve_chart_from_stored_scores(infringements):
         print(
             f"LOG: Serving infringement chart from stored scores "
             f"(skip rebuild) case_id={case_id or caseData.get('_id')}"
         )
+        # Scores are cached, but cases saved before match labels existed still need them.
+        labelled = False
+        for infringement_entry in infringements:
+            if isinstance(infringement_entry, dict) and label_entry_matches(infringement_entry, texts_by_flag):
+                labelled = True
+        if labelled and persist and case_id:
+            update_case(case_id, {'infringements': infringements})
         # Still build feature matrix once if missing (sibling AI step; independent of scores).
         existing_fm = caseData.get('feature_matrix')
         if not isinstance(existing_fm, list) or len(existing_fm) == 0:
@@ -1123,6 +1135,9 @@ def get_infringement_chart(case_id=None, case_data=None, persist=True):
             continue
 
         infringement_entry['infringements'] = stored_rows
+        # one label per match from both scores (LLM meaning + word overlap); recomputed with every rescoring
+        if label_entry_matches(infringement_entry, texts_by_flag):
+            has_updates = True
         chart_data.extend(entry_chart_rows)
         if is_product:
             product_chart_data.extend(entry_chart_rows)

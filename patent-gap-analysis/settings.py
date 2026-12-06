@@ -28,6 +28,29 @@ LLM_RUNTIME = {
 }
 
 # ---------------------------------------------------------------------------
+# 1b. Embeddings: the second, numeric similarity score (src/analysis/scorer.py)
+# ---------------------------------------------------------------------------
+# Claim pairs are scored by meaning with a local Ollama embedding model. When this is off, or Ollama or the
+# model is not available, scorer.py falls back to TF-IDF (shared words). Each stored score row records which
+# method made it (score_method), and rows are rescored when a better method becomes available.
+EMBEDDINGS = {
+    # Turn off with EMBEDDINGS_ENABLED=0 (the tests do this, so their scores do not depend on a local Ollama).
+    "enabled": os.getenv("EMBEDDINGS_ENABLED", "1").strip().lower() not in ("0", "false", "no", "off"),
+    # Install once with: ollama pull nomic-embed-text   (about 270 MB; pulled automatically if auto_pull is on)
+    "model": os.getenv("EMBEDDING_MODEL", "nomic-embed-text"),
+    # nomic-embed-text expects a task prefix; "clustering: " suits comparing two texts with each other.
+    # Set to "" for embedding models that do not use prefixes.
+    "prefix": "clustering: ",
+    # Two claims from the same field rarely score below this cosine similarity, even when they differ.
+    # Scores are rescaled so `floor` becomes 0 and 1.0 stays 1.0; the TF-IDF thresholds then still apply
+    # (pairs at or below 0.10 dropped, 0.20 / 0.40 for "some" / "high" overlap in match_labels.py).
+    # 0.55 is a starting guess: calibrate it on your own cases with  python scripts/calibrate_embeddings.py
+    "floor": float(os.getenv("EMBEDDING_FLOOR", "0.55")),
+    "batch_size": 32,           # texts per Ollama request
+    "timeout_s": 120,
+}
+
+# ---------------------------------------------------------------------------
 # 2. Memory tuning
 # ---------------------------------------------------------------------------
 # RAM (in GB) always kept free for the OS, the API server, MongoDB, etc.

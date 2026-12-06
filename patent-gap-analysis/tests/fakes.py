@@ -177,6 +177,8 @@ class FakeLLM:
 def install(llm: FakeLLM | None = None, seed: bool = True):
     os.environ["PYTHON_MONGODB_CONNECT_STRING"] = "mongodb://fake-for-tests"   # never the real database
     os.environ["LLM_ALLOW_CLOUD"] = "false"
+    os.environ["EMBEDDINGS_ENABLED"] = "0"     # TF-IDF scores: tests must not depend on a local Ollama
+                                               # (tests/test_embeddings.py switches embeddings on with a fake)
     import mongomock
 
     import memory.mongoDb as mongo

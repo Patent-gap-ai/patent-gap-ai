@@ -224,6 +224,9 @@ class SimilarityAgent(PatentAgent):
 
                 result["status"] = "SUCCESS"
                 result["buckets"] = ctx["buckets"]
+                # models chosen inside the MCP server (each save reports them; the later save is the newer)
+                result["models"] = {**(result["patent"]["saved"].get("models") or {}),
+                                    **((result["product"].get("saved") or {}).get("models") or {})}
                 if ctx.get("model_error"):
                     result["orchestrator_error"] = ctx["model_error"]
                 result["trace"] = ctx["trace"]

@@ -1,11 +1,41 @@
 import hashlib
+import os
 import re
+import time
 from datetime import datetime, timezone
 from itertools import product
 
+# Name used in build_scoring_input_hash (part of the cache key; kept so existing hashes stay valid).
+# It is NOT the method that made a score: each row's "score_method" records that (see below).
+# Rows written before methods were recorded carry this name, but were always TF-IDF in this project.
 SCORE_METHOD = "embedding_cosine"
 # v3: claim-number assignment + additive forward-fold (i + all additives) + parent-gate.
 SCORE_VERSION = "v3"
+
+# Methods that can make a score, recorded per row in "score_method":
+TFIDF_METHOD = "tfidf_cosine"                 # shared words (always available)
+OPENAI_METHOD = "openai_embedding"            # Backend's data_processor, if present
+OLLAMA_METHOD_PREFIX = "ollama_embedding:"    # + model + floor, e.g. "ollama_embedding:nomic-embed-text:floor0.55"
+
+
+def _embedding_settings():
+    from settings import EMBEDDINGS
+    cfg = dict(EMBEDDINGS)
+    env = os.environ.get("EMBEDDINGS_ENABLED")     # read live, so tests and scripts can switch it off
+    if env is not None:
+        cfg["enabled"] = env.strip().lower() not in ("0", "false", "no", "off")
+    return cfg
+
+
+def _ollama_method_name():
+    cfg = _embedding_settings()
+    return f"{OLLAMA_METHOD_PREFIX}{cfg['model']}:floor{float(cfg['floor']):.2f}"
+
+
+def _method_rank(method):
+    """Embedding (meaning) scores rank above word scores. Unknown and legacy names count as word scores."""
+    method = str(method or "")
+    return 2 if method.startswith(OLLAMA_METHOD_PREFIX) or method == OPENAI_METHOD else 1
 
 _CLAIM_NUM_HEAD_RE = re.compile(
     r"^\s*(?:claim\s*)?(\d+)\s*[.:)\-\u2013\u2014]\s*",
@@ -306,15 +336,17 @@ def _row_cache_map(existing_infringements):
 
 
 def _cached_row_valid(row, expected_hash):
+    """A stored score can be reused when the inputs and version match, and it was made by the method that
+    would be used now. A score from a better method is also kept (embedding scores are not replaced by word
+    scores while Ollama is briefly unavailable); a word score is replaced once embeddings are available."""
     if row.get("scoring_input_hash") != expected_hash:
-        return False
-    if row.get("score_method") != SCORE_METHOD:
         return False
     if row.get("score_version") != SCORE_VERSION:
         return False
     if not isinstance(row.get("calculated_similarity_score"), (int, float)):
         return False
-    return True
+    stored, active = row.get("score_method"), _active_method()
+    return stored == active or _method_rank(stored) > _method_rank(active)
 
 
 def _chart_row_from_storage(row):
@@ -323,7 +355,7 @@ def _chart_row_from_storage(row):
         "ref_claim": _clean_claim_text(row.get("ref_claim", "")),
         "infringing_claim": inf,
         "similarity_score": float(row["calculated_similarity_score"]),
-        "evaluation_method": SCORE_METHOD,
+        "evaluation_method": row.get("score_method") or SCORE_METHOD,
         "last_evaluated": row.get("last_scored_at"),
     }
 
@@ -381,14 +413,131 @@ def _pair_scores_matrix_tfidf(ref_list, inf_list):
         return None
 
 
-def _pair_scores_matrix(ref_list, inf_list):
+# -- Ollama embeddings ------------------------------------------------------------
+_READY = {"checked_at": 0.0, "ready": False, "error": None}   # is Ollama up with the embedding model?
+_READY_TTL_S = 60
+_VECTORS: dict = {}                                            # text -> unit vector, this process only
+_VECTORS_MAX = 20000
+
+
+def _embedding_ready():
+    """True when embeddings are enabled and Ollama has the embedding model (pulled if auto_pull is on).
+    The answer is cached for a minute, so scoring many rows does not ask Ollama every time."""
+    cfg = _embedding_settings()
+    if not cfg["enabled"]:
+        return False
+    now = time.time()
+    if now - _READY["checked_at"] < _READY_TTL_S:
+        return _READY["ready"]
+    ready, error = False, None
     try:
-        scores = _pair_scores_matrix_openai(ref_list, inf_list)
-        if scores is not None:
-            return scores
-    except Exception as e:
-        print(f"LOG: _pair_scores_matrix_openai failed ({type(e).__name__}: {e}); falling back to joint TF-IDF")
-    return _pair_scores_matrix_tfidf(ref_list, inf_list)
+        import ollama
+        from settings import LLM_RUNTIME
+        client = ollama.Client(host=LLM_RUNTIME["host"], timeout=cfg["timeout_s"])
+        installed = {m.model for m in client.list().models}
+        model = cfg["model"]
+        if model not in installed and f"{model}:latest" not in installed:
+            if not LLM_RUNTIME.get("auto_pull"):
+                raise RuntimeError(f"embedding model {model} is not installed (ollama pull {model})")
+            print(f"LOG: pulling embedding model {model} ...")
+            client.pull(model)
+        ready = True
+    except Exception as e:  # noqa: BLE001 - no embeddings: fall back to TF-IDF
+        error = f"{type(e).__name__}: {e}"
+    if ready != _READY["ready"] or error != _READY["error"]:
+        print(f"LOG: embedding scores {'on (' + cfg['model'] + ')' if ready else 'off, using TF-IDF: ' + str(error)}")
+    _READY.update(checked_at=now, ready=ready, error=error)
+    return ready
+
+
+def _embed_texts(texts):
+    """Unit-length embedding vectors for `texts` from Ollama (cached per text in this process)."""
+    import numpy as np
+    import ollama
+    from settings import LLM_RUNTIME
+
+    cfg = _embedding_settings()
+    missing = [t for t in dict.fromkeys(texts) if t not in _VECTORS]
+    if missing:
+        client = ollama.Client(host=LLM_RUNTIME["host"], timeout=cfg["timeout_s"])
+        size = max(1, int(cfg["batch_size"]))
+        for start in range(0, len(missing), size):
+            batch = missing[start:start + size]
+            response = client.embed(model=cfg["model"], input=[cfg["prefix"] + t for t in batch],
+                                    keep_alive=LLM_RUNTIME.get("keep_alive"))
+            vectors = response["embeddings"]
+            if len(vectors) != len(batch):
+                raise RuntimeError(f"Ollama returned {len(vectors)} embeddings for {len(batch)} texts")
+            if len(_VECTORS) > _VECTORS_MAX:
+                _VECTORS.clear()
+            for text, vector in zip(batch, vectors):
+                v = np.asarray(vector, dtype=float)
+                norm = float(np.linalg.norm(v))
+                if norm == 0:
+                    raise RuntimeError("Ollama returned an empty embedding")
+                _VECTORS[text] = v / norm
+    return [_VECTORS[t] for t in texts]
+
+
+def rescale_cosine(cosine, floor):
+    """Map a raw cosine similarity to 0..1 so that `floor` (the usual score of two different claims from
+    the same field) becomes 0 and 1.0 stays 1.0. This puts embedding scores on the scale TF-IDF thresholds
+    expect (0.10 kept, 0.20 / 0.40 overlap levels)."""
+    floor = min(max(float(floor), 0.0), 0.99)
+    return float(min(1.0, max(0.0, (float(cosine) - floor) / (1.0 - floor))))
+
+
+def _pair_scores_matrix_ollama(ref_list, inf_list):
+    """Return (scores, raw): (ref, inf) -> rescaled score, and (ref, inf) -> raw cosine."""
+    floor = _embedding_settings()["floor"]
+    ref_vecs = _embed_texts(ref_list)
+    inf_vecs = _embed_texts(inf_list)
+    scores, raw = {}, {}
+    for i, ref in enumerate(ref_list):
+        for j, inf in enumerate(inf_list):
+            cosine = float(ref_vecs[i] @ inf_vecs[j])
+            raw[(ref, inf)] = round(cosine, 4)
+            scores[(ref, inf)] = rescale_cosine(cosine, floor)
+    return scores, raw
+
+
+def _openai_available():
+    import importlib.util
+    try:
+        return importlib.util.find_spec("data_processor") is not None
+    except (ImportError, ValueError):
+        return False
+
+
+def _active_method():
+    """The method a new score would be made with right now."""
+    if _embedding_ready():
+        return _ollama_method_name()
+    if _openai_available():
+        return OPENAI_METHOD
+    return TFIDF_METHOD
+
+
+def _pair_scores_matrix(ref_list, inf_list):
+    """Scores for every (ref, inf) pair with the best method available: Ollama embeddings, then the
+    Backend's OpenAI embeddings (if data_processor exists), then TF-IDF.
+    Returns (scores, method, raw_cosines) or (None, None, {})."""
+    if _embedding_ready():
+        try:
+            scores, raw = _pair_scores_matrix_ollama(ref_list, inf_list)
+            return scores, _ollama_method_name(), raw
+        except Exception as e:  # noqa: BLE001
+            print(f"LOG: embedding scores failed ({type(e).__name__}: {e}); falling back")
+            _READY.update(checked_at=time.time(), ready=False, error=f"{type(e).__name__}: {e}")
+    if _openai_available():
+        try:
+            scores = _pair_scores_matrix_openai(ref_list, inf_list)
+            if scores is not None:
+                return scores, OPENAI_METHOD, {}
+        except Exception as e:  # noqa: BLE001
+            print(f"LOG: _pair_scores_matrix_openai failed ({type(e).__name__}: {e}); falling back to TF-IDF")
+    scores = _pair_scores_matrix_tfidf(ref_list, inf_list)
+    return (scores, TFIDF_METHOD, {}) if scores is not None else (None, None, {})
 
 
 def _fully_cached_matrix(ref_list, inf_list, existing_infringements, cache, threshold):
@@ -493,11 +642,20 @@ def score_infringement_matrix_entry(
 
     # Materialize pairs so we only embed what's needed
     pair_list = list(pair_iter)
-    needed_refs = sorted({r for r, _ in pair_list})
-    needed_infs = sorted({i for _, i in pair_list})
-    pair_scores = _pair_scores_matrix(needed_refs, needed_infs)
-    if pair_scores is None:
-        return None, []
+
+    # Only score pairs without a valid stored score (embedding calls are the slow part).
+    def _is_cached(pair):
+        h = build_scoring_input_hash(pair[0], pair[1])
+        return h in cache and _cached_row_valid(cache[h], h)
+
+    to_score = [pair for pair in pair_list if not _is_cached(pair)]
+    pair_scores, method, raw_cosines = {}, None, {}
+    if to_score:
+        needed_refs = sorted({r for r, _ in to_score})
+        needed_infs = sorted({i for _, i in to_score})
+        pair_scores, method, raw_cosines = _pair_scores_matrix(needed_refs, needed_infs)
+        if pair_scores is None:
+            return None, []
 
     stored_rows = []
     chart_rows = []
@@ -525,18 +683,20 @@ def score_infringement_matrix_entry(
             "ref_claim": original_ref,
             "claim": inf,
             "calculated_similarity_score": score,
-            "score_method": SCORE_METHOD,
+            "score_method": method,                  # the method that really made this score
             "score_version": SCORE_VERSION,
             "scoring_input_hash": h,
             "last_scored_at": now_iso,
         }
+        if (expanded_ref, inf) in raw_cosines:
+            row["raw_cosine"] = raw_cosines[(expanded_ref, inf)]   # before rescaling (see rescale_cosine)
         stored_rows.append(row)
         chart_rows.append(
             {
                 "ref_claim": original_ref,
                 "infringing_claim": inf,
                 "similarity_score": score,
-                "evaluation_method": SCORE_METHOD,
+                "evaluation_method": method,
                 "last_evaluated": now_iso,
             }
         )

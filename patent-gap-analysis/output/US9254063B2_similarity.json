@@ -1,0 +1,218 @@
+{
+  "case_id": "US9254063B2",
+  "orchestrator_model": "llama3.2-3b",
+  "patent": {
+    "summary": "Since the \"pivotal\" bucket has no claims, we can stop the analysis here. \n\nHere is a summary of the results:\n\n* For the \"asserted\" bucket, the top 3 candidates are US20210401227A1, US10787304B2, and US12480691B2, with similarity scores of 0.8, 0.8, and 0.9, respectively.\n* For the \"independent\" bucket, the top 2 candidates are US11304769B2 and US12171508B2, with similarity scores of 0.3 and 0.0, respectively.\n* The \"core\" bucket has no relevant candidates.\n* The \"pivotal\" bucket has no claims, so we can stop the analysis here.\n\nPlease let me know if you would like me to help with the product phase of the similarity analysis.",
+    "step_cap_reached": false,
+    "calls_made_by_code": 3,
+    "saved": {
+      "success": true,
+      "category": "patent",
+      "saved": 4,
+      "without_matches": 1,
+      "errors": [],
+      "score_refresh": "ok",
+      "match_labels": {
+        "strong": 3,
+        "weak": 1
+      },
+      "candidate_errors": [],
+      "models": {
+        "claim_extraction": {
+          "model": "llama3.2-3b",
+          "provider": "ollama",
+          "degraded": false
+        },
+        "claim_comparison": {
+          "model": "llama3.2-3b",
+          "provider": "ollama",
+          "degraded": false
+        }
+      }
+    }
+  },
+  "prepared": {
+    "success": true,
+    "case_id": "US9254063B2",
+    "title": "Double walled insulated container with rechargeable vacuum",
+    "keywords": [
+      "double",
+      "walled",
+      "insulated",
+      "container",
+      "rechargeable",
+      "vacuum",
+      "outer",
+      "member"
+    ],
+    "owners": [
+      "Tervis Tumbler Co"
+    ],
+    "country": "US",
+    "claims_total": 12,
+    "claims_per_bucket": {
+      "asserted": 1,
+      "independent": 2,
+      "core": 2,
+      "pivotal": 0
+    },
+    "buckets_to_analyse": [
+      "asserted",
+      "independent",
+      "core"
+    ],
+    "labelled_by": "rules (LLM labelling failed)"
+  },
+  "product": {
+    "skipped": "run_products is False in settings.SIMILARITY"
+  },
+  "status": "SUCCESS",
+  "buckets": [
+    "asserted",
+    "independent",
+    "core"
+  ],
+  "models": {
+    "claim_extraction": {
+      "model": "llama3.2-3b",
+      "provider": "ollama",
+      "degraded": false
+    },
+    "claim_comparison": {
+      "model": "llama3.2-3b",
+      "provider": "ollama",
+      "degraded": false
+    }
+  },
+  "trace": [
+    {
+      "step": 1,
+      "phase": "patent",
+      "by": "model",
+      "tool": "prepare_case_for_analysis",
+      "arguments": {
+        "case_id": "US9254063B2"
+      },
+      "result": "{\"success\": true, \"case_id\": \"US9254063B2\", \"title\": \"Double walled insulated container with rechargeable vacuum\", \"keywords\": [\"double\", \"walled\", \"insulated\", \"container\", \"rechargeable\", \"vacuum\", \"outer\", \"member\"], \"owners\": [\"Tervis Tumbler Co\"], \"country\": \"US\", \"claims_total\": 12, \"claims_per_bucket\": {\"asserted\": 1, \"independent\": 2, \"core\": 2, \"pivotal\": 0}, \"buckets_to_analyse\": [\"asserted\", \"independent\", \"core\"], \"labelled_by\": \"rules (LLM labelling failed)\"}",
+      "error": false
+    },
+    {
+      "step": 2,
+      "phase": "patent",
+      "by": "code",
+      "tool": "search_similar_patents",
+      "arguments": {
+        "bucket": "asserted",
+        "case_id": "US9254063B2"
+      },
+      "result": "{\"success\": true, \"bucket\": \"asserted\", \"searches_used\": 1, \"searches_left\": 1, \"keywords_used\": [\"double\", \"walled\", \"insulated\", \"container\", \"rechargeable\", \"vacuum\", \"outer\", \"member\"], \"stats\": {\"queries\": 3, \"hits\": 60, \"skipped_known\": 1, \"skipped_duplicate\": 8, \"no_claims\": 0}, \"new_candidates\": 3, \"candidates\": [{\"id\": \"US20210401227A1\", \"title\": \"Insulated food and beverage container\", \"claims\": 20, \"abstract\": \"An insulated container for food particulate and beverages is described. The insulated container includes a double-walled structure composed of a metal, and a glass structure arranged within a hollow i\"}, {\"id\": \"US10787304B2\", \"title\": \"Retaining member and insulating vessel incorporating same\", \"claims\": 18, \"abstract\": \"A retaining member and a vacuum-insulated vessel are disclosed. The retaining member includes a frustoconical body, a cylindrical skirt extending from the frustoconical body, and a deformable member e\"}, {\"id\": \"US12480691B2\", \"title\": \"Beverage container with active temperature control\", \"claims\": 22, \"abstract\": \"A container with active temperature control system is provided. The active temperature control system is operated to heat or cool a chamber sized to receive a beverage therein. The container includes \"}]}",
+      "error": false
+    },
+    {
+      "step": 3,
+      "phase": "patent",
+      "by": "model",
+      "tool": "compare_candidates",
+      "arguments": {
+        "threshold_unit_symbol_description": "Similarity score unit symbol",
+        "threshold_unit_value_description": "Similarity score unit value",
+        "candidates": "[{'id': 'US20210401227A1', 'title': 'Insulated food and beverage container', 'claims': 20, 'abstract': 'An insulated container for food particulate and beverages is described. The insulated container includes a double-walled structure composed of a metal, and a glass structure arranged within a hollow i'}, {'id': 'US10787304B2', 'title': 'Retaining member and insulating vessel incorporating same', 'claims': 18, 'abstract': 'A retaining member and a vacuum-insulated vessel are disclosed. The retaining member includes a frustoconical body, a cylindrical skirt extending from the frustoconical body, and a deformable member e'}, {'id': 'US12480691B2', 'title': 'Beverage container with active temperature control', 'claims': 22, 'abstract': 'A container with active temperature control system is provided. The active temperature control system is operated to heat or cool a chamber sized to receive a beverage therein. The container includes '}}",
+        "threshold": 0.5,
+        "threshold_unit_description": "Similarity score unit",
+        "threshold_unit_value": "",
+        "threshold_unit_value_symbol": "",
+        "threshold_unit_value_symbol_description": "Similarity score unit value symbol",
+        "quality": "thorough",
+        "threshold_type": "similarity",
+        "threshold_value": 0.5,
+        "threshold_unit": "similarity",
+        "threshold_description": "Similarity score for comparison",
+        "threshold_unit_symbol": "",
+        "case_id": "US9254063B2"
+      },
+      "result": "ERROR: RuntimeError: MCP tool returned an error: meta=None content=[TextContent(type='text', text=\"Error executing tool compare_candidates: 2 validation errors for compare_candidatesArguments\\nbucket\\n  Field required [type=missing, input_value={'threshold_unit_symbol_d...case_id': 'US9254063B2'}, input_type=dict]\\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\\ncandidate_ids\\n  Field required [type=missing, input_value={'threshold_unit_symbol_d...case_id': 'US9254063B2'}, input_type=dict]\\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\", annotations=None, meta=None)] structuredContent=None isError=True",
+      "error": true
+    },
+    {
+      "step": 4,
+      "phase": "patent",
+      "by": "code",
+      "tool": "compare_candidates",
+      "arguments": {
+        "bucket": "asserted",
+        "candidate_ids": [
+          "US20210401227A1",
+          "US10787304B2",
+          "US12480691B2"
+        ],
+        "case_id": "US9254063B2"
+      },
+      "result": "{\"success\": true, \"bucket\": \"asserted\", \"model\": \"llama3.2-3b\", \"results\": [{\"id\": \"US20210401227A1\", \"matches\": 1, \"best_score\": 0.8}, {\"id\": \"US10787304B2\", \"matches\": 4, \"best_score\": 0.8}, {\"id\": \"US12480691B2\", \"matches\": 19, \"best_score\": 0.9}], \"not_compared_yet\": [], \"unknown_ids\": []}",
+      "error": false
+    },
+    {
+      "step": 5,
+      "phase": "patent",
+      "by": "code",
+      "tool": "search_similar_patents",
+      "arguments": {
+        "bucket": "independent",
+        "case_id": "US9254063B2"
+      },
+      "result": "{\"success\": true, \"bucket\": \"independent\", \"searches_used\": 1, \"searches_left\": 1, \"keywords_used\": [\"flexible\", \"moves\", \"prevent\", \"double\", \"walled\", \"insulated\", \"container\", \"rechargeable\", \"vacuum\", \"outer\", \"member\"], \"stats\": {\"queries\": 4, \"hits\": 80, \"skipped_known\": 5, \"skipped_duplicate\": 7, \"no_claims\": 66}, \"new_candidates\": 2, \"candidates\": [{\"id\": \"US11304769B2\", \"title\": \"Side looking minimally invasive surgery instrument assembly\", \"claims\": 11, \"abstract\": \"A surgical instrument is inserted through a guide tube. The surgical instrument exits at an intermediate position of the guide tube and is oriented to be substantially parallel to the guide tube's lon\"}, {\"id\": \"US12171508B2\", \"title\": \"Robotically-controlled surgical instrument with selectively articulatable end effector\", \"claims\": 11, \"abstract\": \"Devices and systems are provided for controlling movement of a working end of a surgical device by means of a robotic system. In one embodiment, systems and devices are provided for moving an end effe\"}]}",
+      "error": false
+    },
+    {
+      "step": 6,
+      "phase": "patent",
+      "by": "model",
+      "tool": "compare_candidates",
+      "arguments": {
+        "bucket": "independent",
+        "candidate_ids": [
+          "US11304769B2",
+          "US12171508B2"
+        ],
+        "case_id": "US9254063B2"
+      },
+      "result": "{\"success\": true, \"bucket\": \"independent\", \"model\": \"llama3.2-3b\", \"results\": [{\"id\": \"US11304769B2\", \"matches\": 3, \"best_score\": 0.3}, {\"id\": \"US12171508B2\", \"matches\": 0, \"best_score\": 0.0}], \"not_compared_yet\": [], \"unknown_ids\": []}",
+      "error": false
+    },
+    {
+      "step": 7,
+      "phase": "patent",
+      "by": "model",
+      "tool": "search_similar_patents",
+      "arguments": {
+        "bucket": "core",
+        "case_id": "US9254063B2"
+      },
+      "result": "{\"success\": true, \"bucket\": \"core\", \"searches_used\": 1, \"searches_left\": 1, \"keywords_used\": [\"double\", \"walled\", \"insulated\", \"container\", \"rechargeable\", \"vacuum\", \"outer\", \"member\"], \"stats\": {\"queries\": 3, \"hits\": 0, \"skipped_known\": 0, \"skipped_duplicate\": 0, \"no_claims\": 0}, \"new_candidates\": 0, \"candidates\": []}",
+      "error": false
+    },
+    {
+      "step": 8,
+      "phase": "patent",
+      "by": "model",
+      "tool": "search_similar_patents",
+      "arguments": {
+        "bucket": "pivotal",
+        "case_id": "US9254063B2"
+      },
+      "result": "{\"success\": false, \"bucket\": \"pivotal\", \"error\": \"The case has no pivotal claims.\"}",
+      "error": true
+    },
+    {
+      "step": 10,
+      "phase": "patent",
+      "by": "code",
+      "tool": "save_infringements",
+      "arguments": {
+        "category": "patent",
+        "case_id": "US9254063B2"
+      },
+      "result": "{\"success\": true, \"category\": \"patent\", \"saved\": 4, \"without_matches\": 1, \"errors\": [], \"score_refresh\": \"ok\", \"match_labels\": {\"strong\": 3, \"weak\": 1}, \"candidate_errors\": [], \"models\": {\"claim_extraction\": {\"model\": \"llama3.2-3b\", \"provider\": \"ollama\", \"degraded\": false}, \"claim_comparison\": {\"model\": \"llama3.2-3b\", \"provider\": \"ollama\", \"degraded\": false}}}",
+      "error": false
+    }
+  ]
+}

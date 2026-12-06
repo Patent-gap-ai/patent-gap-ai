@@ -434,6 +434,11 @@ def save_results(case_id: str, category: str) -> dict:
     except Exception as exc:  # noqa: BLE001 - scores can be refreshed later from the API
         score_error = f"{type(exc).__name__}: {exc}"
     case = _get_case(case_id)
+    labels: dict[str, int] = {}                     # match_label of each saved entry (set by the rescoring)
+    for entry in case.get("infringements") or []:
+        if isinstance(entry, dict) and bool(entry.get("product_id")) == (category == "product") \
+                and entry.get("match_label"):
+            labels[entry["match_label"]] = labels.get(entry["match_label"], 0) + 1
     details = dict(case.get("infringement_details") or {})
     details[f"{category}_ids"] = {**(details.get(f"{category}_ids") or {}), **ids_per_bucket}
     details["search_keywords"] = case.get("keywords") or []
@@ -443,8 +448,20 @@ def save_results(case_id: str, category: str) -> dict:
         update["infringement_sources"] = sorted({e.get("source", "") for e in saved if e.get("source")})
     case_lib.update_case(case_id, update)
     return {"success": not errors, "category": category, "saved": len(saved), "without_matches": no_match,
-            "errors": errors[:5], "score_refresh": score_error or "ok",
-            "candidate_errors": [e for b in st[category].values() for e in b["errors"]][:10]}
+            "errors": errors[:5], "score_refresh": score_error or "ok", "match_labels": labels,
+            "candidate_errors": [e for b in st[category].values() for e in b["errors"]][:10],
+            "models": models_used()}
+
+
+def models_used() -> dict:
+    """The model the router chose for each task requested in THIS process (the MCP server):
+    claim_extraction, claim_comparison, claim_comparison_fast, web_search. The orchestrator is chosen in
+    the Flask process; controller.py merges both into the case's analysis_models."""
+    try:
+        from ai_workflow.model_manager import model_manager
+        return model_manager.get_status().get("task_choices", {})
+    except Exception:  # noqa: BLE001 - reporting only; never fail a save over it
+        return {}
 
 
 def forget(case_id: str) -> None:
