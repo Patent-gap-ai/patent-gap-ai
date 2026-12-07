@@ -53,6 +53,15 @@ def split_claims(claims_text: str) -> list[tuple[str, str]]:
     return out
 
 
+def chunk_text(text: str, size: int = 120, overlap: int = 20) -> list[str]:
+    """Cut long text into overlapping pieces of ~size words. Short text stays as one piece."""
+    words = text.split()
+    if len(words) <= size:
+        return [text]
+    step = size - overlap
+    return [" ".join(words[i:i + size]) for i in range(0, len(words) - overlap, step)]
+
+
 def index_case(case_id: str) -> dict:
     """Index one case. Safe to run again (same ids are overwritten). Returns {"indexed": n}."""
     case_id = case_id.strip().upper()
@@ -64,15 +73,18 @@ def index_case(case_id: str) -> dict:
     for source, data in ((case.get("fetched_data") or {}).get("sources") or {}).items():
         if not isinstance(data, dict):
             continue
-        for number, text in split_claims(data.get("claims_content", "")):
-            ids.append(f"{case_id}|{source}|claim{number}"); texts.append(text)
-            metas.append({"case_id": case_id, "user_id": owner, "source": source, "kind": "claim", "claim_no": number})
+        for number, claim in split_claims(data.get("claims_content", "")):
+            for n, piece in enumerate(chunk_text(claim)):
+                suffix = "" if n == 0 else f"|c{n}"   # first piece keeps the old id, so nothing else breaks
+                ids.append(f"{case_id}|{source}|claim{number}{suffix}"); texts.append(piece)
+                metas.append({"case_id": case_id, "user_id": owner, "source": source, "kind": "claim", "claim_no": number})
         info = " ".join((data.get("metadata_content") or "").split())[:600]
         if info:
             ids.append(f"{case_id}|{source}|info"); texts.append(info)
             metas.append({"case_id": case_id, "user_id": owner, "source": source, "kind": "info", "claim_no": ""})
     if not ids:
         return {"indexed": 0, "reason": "no claims found"}
+    collection().delete(where={"$and": [{"case_id": case_id}, {"kind": "claim"}]})
     collection().upsert(ids=ids, documents=texts, metadatas=metas)
     update_case(case_id, {"memory_indexed": True, "memory_item_count": len(ids)})   # visible in Mongo
     return {"indexed": len(ids)}
