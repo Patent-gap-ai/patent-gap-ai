@@ -14,6 +14,8 @@ from src.dbControllers.caseControllers import (case_exists, get_case, insert_cas
                                                mark_interrupted_analyses, update_case)
 from src.dbControllers.alertControllers import insert_case_alert
 from memory import chromaDb   # vector search index (Reshma)
+from memory.tasks import record_event   # every task leaves an entry in memory (Reshma)
+from memory.analysis_bridge import save_case_analysis   # analysis results -> memory (Reshma)
 _LOCK = threading.RLock()
 
 # Users are kept in memory here and saved to the MongoDB users collection by save().
@@ -152,6 +154,7 @@ def fetch_patent_by_id(app, patent_id: str, user_id: str):
                 print(f"[memory] {patent_id}: {chromaDb.index_case(patent_id)}", flush=True)
             except Exception as e:  # noqa: BLE001 - reindex_missing() can retry later
                 print(f"[memory] {patent_id}: indexing skipped ({type(e).__name__}: {e})", flush=True)
+        record_event(patent_id, "fetch", "error" if error else "success", error or db.get("message", ""), user_id)
         with _LOCK:
             user = USERS.get(user_id)
             if user and error is not None and patent_id not in user["error_patents"]:
@@ -270,6 +273,10 @@ def run_similarity_analysis(app, case_id: str, user_id: str, overrides: dict | N
             agent = build_similarity_agent(log=lambda m: print(f"[similarity] {case_id}{m}", flush=True))
             result = asyncio.run(agent.run(case_id, user_id, overrides or {}))
         ok = result.get("status") == "SUCCESS"
+        if ok:   # remember what the analysis found (never raises)
+            print(f"[memory] {case_id}: {save_case_analysis(case_id)}", flush=True)
+        record_event(case_id, "similarity analysis", "success" if ok else "error",
+                     "" if ok else result.get("error", "analysis failed"))
         update_case(case_id, {
             "analysis_status": "completed" if ok else "error",
             "analysis_error": "" if ok else result.get("error", "analysis failed"),
@@ -279,6 +286,10 @@ def run_similarity_analysis(app, case_id: str, user_id: str, overrides: dict | N
         })
     except Exception as e:  # noqa: BLE001 - recorded on the case, never lost
         result = {"status": "FAILURE", "error": f"{type(e).__name__}: {e}"}
+
+        record_event(case_id, "similarity analysis", "error", result["error"])
+        
+
         print(f"[similarity] {case_id} -> ERROR: {result['error']}", flush=True)
         try:   # the database may be the thing that failed: never let this write hide the error
             update_case(case_id, {"analysis_status": "error", "analysis_error": result["error"],
