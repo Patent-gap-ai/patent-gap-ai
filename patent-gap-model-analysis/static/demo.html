@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patent Gap Analysis · Demo</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --panel: #ffffff; --ink: #1d1f24; --muted: #6b6f78; --line: #e3e1da;
+    --accent: #1f5f8b; --accent-soft: #e5eef5;
+    --ok: #2f7d4f; --ok-soft: #e3f1e8; --warn: #a86a12; --warn-soft: #f8eedc;
+    --bad: #b23b3b; --bad-soft: #f7e2e2; --run: #5b4bb7; --run-soft: #ebe8f8;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+  header { padding: 28px 32px 8px; max-width: 1180px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 24px; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: var(--muted); }
+  main { max-width: 1180px; margin: 0 auto; padding: 16px 32px 64px; display: grid; gap: 18px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+  .panel h2 { margin: 0 0 14px; font-size: 17px; display: flex; align-items: center; gap: 10px; }
+  .step { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+          background: var(--accent); color: #fff; font-size: 13px; font-weight: 600; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+  label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  input { font: inherit; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; min-width: 220px; background: #fff; }
+  input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  button { font: inherit; font-weight: 600; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--accent);
+           background: var(--accent); color: #fff; cursor: pointer; }
+  button.secondary { background: #fff; color: var(--accent); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .status { margin-top: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; color: var(--muted); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+          font-size: 12.5px; font-weight: 600; background: #eee; color: #444; white-space: nowrap; }
+  .pill.ok { background: var(--ok-soft); color: var(--ok); } .pill.bad { background: var(--bad-soft); color: var(--bad); }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); } .pill.run { background: var(--run-soft); color: var(--run); }
+  .pill.info { background: var(--accent-soft); color: var(--accent); }
+  .spin { width: 10px; height: 10px; border: 2px solid currentColor; border-right-color: transparent;
+          border-radius: 50%; animation: s 0.8s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  .msg { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+  .msg.bad { background: var(--bad-soft); color: var(--bad); } .msg.ok { background: var(--ok-soft); color: var(--ok); }
+  .msg.warn { background: var(--warn-soft); color: var(--warn); }
+  .hidden { display: none !important; }
+  .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 6px 0 16px; }
+  .meta div { background: var(--bg); border-radius: 8px; padding: 10px 12px; }
+  .meta b { display: block; font-size: 12px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .04em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: var(--accent-soft); color: var(--accent); padding: 3px 9px; border-radius: 6px; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted);
+       font-weight: 500; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.num { width: 52px; font-family: var(--mono); color: var(--muted); }
+  details summary { cursor: pointer; color: var(--accent); font-size: 13px; margin-top: 4px; }
+  details ul { margin: 6px 0 0; padding-left: 18px; color: #333; }
+  .t-asserted_claim { background: #fde7e2; color: #a2381f; } .t-independent_claim { background: var(--accent-soft); color: var(--accent); }
+  .t-core_claim { background: #e9f3dd; color: #4c7a1c; } .t-pivotal_claim { background: #efe6f7; color: #6b3fa0; }
+  .buckets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 8px 0 4px; }
+  .bucket { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; }
+  .bucket b { text-transform: capitalize; font-size: 14px; display: block; margin-bottom: 6px; }
+  .bucket .why { font-size: 12px; color: var(--muted); margin-top: 6px; word-break: break-word; }
+  .phase { margin-top: 14px; }
+  .phase h3 { margin: 0 0 6px; font-size: 14px; display: flex; gap: 8px; align-items: center; }
+  .results { display: grid; gap: 10px; margin-top: 8px; }
+  .hit { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .hit .top { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+  .hit a { color: var(--accent); font-weight: 600; text-decoration: none; }
+  .hit .sub { color: var(--muted); font-size: 13px; }
+  .match { margin-top: 8px; padding: 8px 10px; background: var(--bg); border-radius: 8px; font-size: 13.5px; }
+  .match .score { font-family: var(--mono); font-weight: 600; }
+  pre { background: #1d1f24; color: #e7e7e7; padding: 14px; border-radius: 10px; overflow: auto;
+        max-height: 420px; font: 12px/1.45 var(--mono); }
+  .muted { color: var(--muted); } .small { font-size: 13px; }
+  @media (max-width: 760px) { .buckets { grid-template-columns: repeat(2, 1fr); } main, header { padding-left: 16px; padding-right: 16px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Patent Gap Analysis</h1>
+  <p>Demo of the two API endpoints: fetch a patent by its number, then run the similarity analysis.</p>
+</header>
+
+<main>
+  <!-- 0. who -->
+  <section class="panel">
+    <div class="row">
+      <label>User ID <input id="userId" value="user1" autocomplete="off"></label>
+      <label>Patent number <input id="patentId" placeholder="e.g. US1457679A" autocomplete="off"></label>
+      <button class="secondary" id="loadBtn">Load existing case</button>
+    </div>
+    <div id="topMsg"></div>
+  </section>
+
+  <!-- 1. fetch -->
+  <section class="panel">
+    <h2><span class="step">1</span> Fetch patent by ID <span class="muted small">POST /api/fetch-patent-by-id</span></h2>
+    <p class="muted small" style="margin:0 0 12px">Downloads the patent, checks it, and lets the local model label every claim
+      (asserted, independent, core, pivotal) and write keywords.</p>
+    <button id="fetchBtn">Fetch patent</button>
+    <div class="status" id="fetchStatus"></div>
+    <div id="fetchMsg"></div>
+  </section>
+
+  <!-- case -->
+  <section class="panel hidden" id="casePanel">
+    <h2 id="caseTitle">Case</h2>
+    <div class="meta" id="caseMeta"></div>
+    <div style="margin-bottom:14px"><b class="muted small">KEYWORDS</b><div class="chips" id="keywords" style="margin-top:6px"></div></div>
+    <table>
+      <thead><tr><th>#</th><th>Type</th><th>Claim in market language</th></tr></thead>
+      <tbody id="claimsBody"></tbody>
+    </table>
+  </section>
+
+  <!-- 2. analysis -->
+  <section class="panel">
+    <h2><span class="step">2</span> Similarity analysis <span class="muted small">POST /api/similarity-analysis-live/&lt;id&gt;</span></h2>
+    <p class="muted small" style="margin:0 0 12px">Searches similar patents (and products, with web search) bucket by bucket,
+      compares their claims with the case's claims, and saves only candidates with matches.</p>
+    <button id="analysisBtn" disabled>Start analysis</button>
+    <div class="status" id="analysisStatus"></div>
+    <div id="analysisMsg"></div>
+    <div class="phase" id="patentPhase"></div>
+    <div class="phase" id="productPhase"></div>
+    <div id="resultsWrap" class="hidden">
+      <h3 style="margin:20px 0 4px;font-size:15px">Results</h3>
+      <div class="results" id="results"></div>
+    </div>
+  </section>
+
+  <!-- raw -->
+  <section class="panel">
+    <details>
+      <summary>Last API response (raw JSON)</summary>
+      <pre id="raw">—</pre>
+    </details>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const BUCKETS = ["asserted", "independent", "core", "pivotal"];
+const POLL_MS = 4000;
+let fetchTimer = null, analysisTimer = null, clockTimer = null, startedAt = 0;
+
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function pid() { return $("patentId").value.trim().toUpperCase(); }
+function uid() { return $("userId").value.trim(); }
+function msg(el, kind, text) { $(el).innerHTML = text ? `<div class="msg ${kind}">${esc(text)}</div>` : ""; }
+function pill(kind, text, spinning) { return `<span class="pill ${kind}">${spinning ? '<span class="spin"></span>' : ""}${esc(text)}</span>`; }
+function elapsed() { const s = Math.round((Date.now() - startedAt) / 1000); return `${Math.floor(s / 60)}m ${s % 60}s`; }
+function showRaw(data) { const copy = JSON.parse(JSON.stringify(data || {}));
+  if (copy.case && copy.case.fetched_data) copy.case.fetched_data = "(large: hidden in the demo)";
+  $("raw").textContent = JSON.stringify(copy, null, 2); }
+
+async function api(method, path, body) {
+  const res = await fetch(path, { method, headers: { "Content-Type": "application/json", "X-User-ID": uid() },
+                                  body: body ? JSON.stringify(body) : undefined });
+  let data = {};
+  try { data = await res.json(); } catch (_) { data = { message: `HTTP ${res.status}` }; }
+  showRaw(data);
+  return { status: res.status, data };
+}
+
+async function getCase() {
+  const { status, data } = await api("GET", `/api/case-status/${encodeURIComponent(pid())}`);
+  return status === 200 ? data : null;
+}
+
+/* ---------- case view ---------- */
+function renderCase(data) {
+  const c = data.case || {};
+  $("casePanel").classList.remove("hidden");
+  $("caseTitle").textContent = `${data.case_id} · ${c.title || "Untitled"}`;
+  const claims = c.claims && typeof c.claims === "object" ? Object.values(c.claims) : [];
+  const counts = {};
+  claims.forEach((x) => { const t = x.claim_type || "unlabelled"; counts[t] = (counts[t] || 0) + 1; });
+  const owners = [].concat(c.current_assignee || c.owners || []).filter(Boolean).join(", ") || "—";
+  $("caseMeta").innerHTML = [
+    ["Fetch status", c.fetch_status || "—"], ["Claims", claims.length],
+    ["Labelled by", c.claims_labelled_by || "—"], ["Owner", owners],
+    ["Filed", c.filingDate || c.filing_date || "—"],
+    ["Types", Object.entries(counts).map(([k, v]) => `${k.replace("_claim", "")} ${v}`).join(" · ") || "—"],
+  ].map(([k, v]) => `<div><b>${esc(k)}</b>${esc(v)}</div>`).join("");
+  $("keywords").innerHTML = (c.keywords || []).map((k) => `<span class="chip">${esc(k)}</span>`).join("") || '<span class="muted">—</span>';
+  claims.sort((a, b) => (a.claim_number || 0) - (b.claim_number || 0));
+  $("claimsBody").innerHTML = claims.map((x) => `
+    <tr><td class="num">${esc(x.claim_number ?? "")}</td>
+      <td><span class="pill t-${esc(x.claim_type)}">${esc((x.claim_type || "—").replace("_claim", ""))}</span></td>
+      <td>${esc(x.market_language_claim || x.documented_claim || "")}
+        <details><summary>${(x.features || []).length} features · original claim</summary>
+          <ul>${(x.features || []).map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
+          <p class="muted small" style="margin:8px 0 0">${esc(x.documented_claim || "")}</p></details></td></tr>`).join("");
+  $("analysisBtn").disabled = c.fetch_status !== "fetched";
+}
+
+/* ---------- 1. fetch ---------- */
+async function startFetch() {
+  if (!pid()) return msg("fetchMsg", "bad", "Enter a patent number first.");
+  msg("fetchMsg", "", ""); clearInterval(fetchTimer);
+  $("fetchBtn").disabled = true;
+  const { status, data } = await api("POST", "/api/fetch-patent-by-id", { patentId: pid() });
+  if (status === 409 && /already exists/i.test(data.message || "")) {
+    $("fetchBtn").disabled = false;
+    msg("fetchMsg", "warn", "This patent is already in the database: showing the stored case.");
+    const d = await getCase(); if (d) renderCase(d); return;
+  }
+  if (status !== 200) { $("fetchBtn").disabled = false; return msg("fetchMsg", "bad", data.message || `Error ${status}`); }
+  startedAt = Date.now();
+  const tick = async () => {
+    const d = await getCase();
+    const c = d && d.case ? d.case : {};
+    if (c.fetch_status === "fetched" && !d.is_fetching) {
+      clearInterval(fetchTimer); $("fetchBtn").disabled = false;
+      $("fetchStatus").innerHTML = pill("ok", "Fetched") + ` <span>in ${elapsed()}</span>`;
+      msg("fetchMsg", "ok", "Patent fetched and claims labelled.");
+      renderCase(d);
+    } else if (c.fetch_status === "error" && !d.is_fetching) {
+      clearInterval(fetchTimer); $("fetchBtn").disabled = false;
+      $("fetchStatus").innerHTML = pill("bad", "Failed") + ` <span>after ${elapsed()}</span>`;
+      msg("fetchMsg", "bad", c.fetch_error || "The fetch failed. You can try again.");
+    } else {
+      $("fetchStatus").innerHTML = pill("run", "Fetching and labelling claims", true) +
+        ` <span>${elapsed()} · the local model can take a few minutes</span>`;
+    }
+  };
+  tick(); fetchTimer = setInterval(tick, POLL_MS);
+}
+
+/* ---------- 2. analysis ---------- */
+function flagKind(v) {
+  const s = String(v || "");
+  if (s.startsWith("Completed")) return "ok"; if (s.startsWith("Error")) return "bad";
+  if (s.startsWith("Started") || s.startsWith("Running")) return "run"; return "";
+}
+function renderPhase(el, label, flags, timeTaken, error) {
+  flags = flags || {};
+  const boxes = BUCKETS.map((b) => {
+    const v = flags[`${b}_claims_${label}_analysis`] || "Not started";
+    const short = String(v).startsWith("Error") ? "Error" : String(v).split(":")[0];
+    const why = String(v).startsWith("Error:") ? String(v).slice(6).trim() : "";
+    return `<div class="bucket"><b>${b}</b>${pill(flagKind(v), short, flagKind(v) === "run")}
+      ${why ? `<div class="why">${esc(why)}</div>` : ""}</div>`;
+  }).join("");
+  $(el).innerHTML = `<h3>${label === "patent" ? "Patents" : "Products"}
+    ${timeTaken ? `<span class="muted small">· ${esc(timeTaken)}</span>` : ""}</h3>
+    <div class="buckets">${boxes}</div>
+    ${error ? `<div class="msg warn small">${esc(error)}</div>` : ""}`;
+}
+function renderResults(c) {
+  const list = Array.isArray(c.infringements) ? c.infringements.filter((x) => x && typeof x === "object") : [];
+  $("resultsWrap").classList.remove("hidden");
+  if (!list.length) { $("results").innerHTML = '<p class="muted">No candidates with matching claims were saved.</p>'; return; }
+  list.sort((a, b) => (b.best_similarity_score || 0) - (a.best_similarity_score || 0));
+  const labelKind = { strong: "ok", verify_paraphrased: "warn", verify_wording_only: "warn", weak: "" };
+  $("results").innerHTML = list.map((x) => {
+    const isProduct = !!x.product_url;
+    const name = x.title || x.product_name || x.case_id || "Untitled";
+    const link = x.url || x.product_url || "";
+    const matches = (x.similar_claims || []).slice().sort((a, b) => (b.similarity_score || 0) - (a.similarity_score || 0));
+    return `<div class="hit"><div class="top"><div>
+        ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(name)}</a>` : `<b>${esc(name)}</b>`}
+        <div class="sub">${isProduct ? "Product" : "Patent " + esc(x.case_id || "")} · ${esc(x.source || "")}
+          ${x.search_bucket ? " · " + esc(x.search_bucket) + " bucket" : ""}</div></div>
+        <div style="text-align:right">${pill(labelKind[x.match_label] ?? "info", (x.match_label || "match").replace(/_/g, " "))}
+          <div class="sub" style="margin-top:4px">best ${x.best_similarity_score != null ? Number(x.best_similarity_score).toFixed(2) : "—"}</div></div></div>
+      <details><summary>${matches.length} matching claim${matches.length === 1 ? "" : "s"}</summary>
+        ${matches.map((m) => `<div class="match"><span class="score">${Number(m.similarity_score || 0).toFixed(2)}</span>
+          · reference claim ${esc(m.ref_claim_index)} ${m.match_label ? "· " + esc(m.match_label.replace(/_/g, " ")) : ""}
+          <div style="margin-top:4px">${esc(m.claim)}</div>
+          ${m.justification ? `<div class="muted small" style="margin-top:4px">${esc(m.justification)}</div>` : ""}</div>`).join("")}
+      </details></div>`;
+  }).join("");
+}
+function renderAnalysis(d) {
+  const c = d.case || {};
+  renderPhase("patentPhase", "patent", c.patent_status_flags, c.patent_analysis_time_taken, "");
+  renderPhase("productPhase", "product", c.product_status_flags, c.product_analysis_time_taken, c.product_analysis_error || "");
+  return c;
+}
+async function startAnalysis() {
+  if (!pid()) return msg("analysisMsg", "bad", "Enter a patent number first.");
+  msg("analysisMsg", "", ""); clearInterval(analysisTimer);
+  $("analysisBtn").disabled = true; $("resultsWrap").classList.add("hidden");
+  const { status, data } = await api("POST", `/api/similarity-analysis-live/${encodeURIComponent(pid())}`, {});
+  if (status !== 200 && !/already running/i.test(data.message || "")) {
+    $("analysisBtn").disabled = false; return msg("analysisMsg", "bad", data.message || `Error ${status}`);
+  }
+  startedAt = Date.now();
+  const tick = async () => {
+    const d = await getCase(); if (!d) return;
+    const c = renderAnalysis(d);
+    const st = d.analysis_status;
+    if (st === "completed") {
+      clearInterval(analysisTimer); $("analysisBtn").disabled = false;
+      $("analysisStatus").innerHTML = pill("ok", "Completed") + ` <span>in ${esc(c.analysis_time_taken || elapsed())}</span>`;
+      renderResults(c);
+    } else if (st === "error") {
+      clearInterval(analysisTimer); $("analysisBtn").disabled = false;
+      $("analysisStatus").innerHTML = pill("bad", "Failed");
+      msg("analysisMsg", "bad", c.analysis_error || "The analysis failed.");
+      renderResults(c);
+    } else {
+      $("analysisStatus").innerHTML = pill("run", "Analysing", true) +
+        ` <span>${elapsed()} · searching and comparing; this takes a while with a local model</span>`;
+    }
+  };
+  tick(); analysisTimer = setInterval(tick, POLL_MS);
+}
+
+async function loadCase() {
+  if (!pid()) return msg("topMsg", "bad", "Enter a patent number first.");
+  msg("topMsg", "", "");
+  const d = await getCase();
+  if (!d) return msg("topMsg", "warn", "No stored case with this number yet: use step 1 to fetch it.");
+  renderCase(d);
+  const c = d.case || {};
+  if (c.patent_status_flags || c.analysis_status) {
+    renderAnalysis(d);
+    if (c.analysis_status === "completed" || c.analysis_status === "error") renderResults(c);
+    $("analysisStatus").innerHTML = c.analysis_status ? pill(
+      { completed: "ok", error: "bad", running: "run" }[c.analysis_status] || "", `Analysis: ${c.analysis_status}`) : "";
+  }
+}
+
+$("fetchBtn").onclick = startFetch;
+$("analysisBtn").onclick = startAnalysis;
+$("loadBtn").onclick = loadCase;
+$("patentId").addEventListener("keydown", (e) => { if (e.key === "Enter") loadCase(); });
+</script>
+</body>
+</html>
