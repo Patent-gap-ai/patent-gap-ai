@@ -1,3 +1,4 @@
+import os
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 
@@ -184,6 +185,16 @@ def search_memory():
     case_id = "" if _blank(data.get("patentId")) else str(data["patentId"]).strip()
     hits = c.chromaDb.search_cases(str(user_id).strip(), data["query"], case_id, int(data.get("k", 5)))
     return jsonify({"success": True, "results": hits}), 200
+
+
+# ---------------- DEMO PAGE ----------------
+@app.route("/", methods=["GET"])
+@app.route("/demo", methods=["GET"])
+def demo_page():
+    """A one-page demo of fetch-by-id and the similarity analysis (static/demo.html). It calls the API
+    above from the same address, so open http://localhost:5001/ while app.py is running."""
+    from flask import send_from_directory
+    return send_from_directory(os.path.join(app.root_path, "static"), "demo.html")
 
 
 if __name__ == "__main__":
