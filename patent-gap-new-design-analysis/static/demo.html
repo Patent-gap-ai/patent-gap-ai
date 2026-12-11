@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patent Gap AI · Demo</title>
+<link rel="icon" href="/demo/assets/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0C1A30; --navy-text: #DCE2EC; --navy-muted: #8C9AB2; --bg: #EEF1F5; --card: #fff;
+    --line: #CBD3DE; --line-soft: #DDE3EB; --muted: #4A5568; --gold: #B8862F; --gold-dark: #8A6420; --gold-plus: #D2A249;
+    --green: #0F4D33; --green-bg: #E8F1EC; --green-line: #BFD8C9;
+    --amber-bg: #F3E6C9; --amber: #7A5A14; --red-bg: #F6E0DC; --red: #8E2B1E; --grey-bg: #E6EBF1;
+    --violet-bg: #ECE6F5; --violet: #5B3E8E; --blue-bg: #E3ECF6; --blue: #1F4E79;
+    --serif: 'Cormorant Garamond', Georgia, serif; --sans: 'Public Sans', system-ui, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--navy); font: 14px/1.5 var(--sans); }
+  a { color: var(--navy); } a:hover { color: var(--gold-dark); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .app { display: flex; min-height: 100vh; background: linear-gradient(to right, var(--navy) 264px, var(--bg) 264px); }
+
+  /* sidebar */
+  nav.side { width: 264px; flex: none; background: var(--navy); color: var(--navy-text); padding: 22px 14px;
+             display: flex; flex-direction: column; gap: 22px; position: sticky; top: 0; height: 100vh; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; color: #F4F6F9; text-decoration: none; }
+  .brand img { width: 32px; height: 32px; border-radius: 2px; }
+  .brand span { font-family: var(--serif); font-size: 22px; font-weight: 600; }
+  .navgroup { display: flex; flex-direction: column; gap: 2px; }
+  .navgroup h2 { margin: 0 0 6px; padding: 0 12px; font-size: 12px; font-weight: 600; color: var(--navy-muted); }
+  .navlink { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 3px; font-size: 14px;
+             text-decoration: none; color: var(--navy-text); cursor: pointer; border: 0; background: none; font-family: inherit; text-align: left; width: 100%; }
+  .navlink:hover { background: rgba(255,255,255,.07); color: #fff; }
+  .navlink[aria-current="page"] { background: #F4F6F9; color: var(--navy); font-weight: 600; }
+  .navlink[disabled] { opacity: .4; cursor: default; background: none; }
+  .navlink .count { margin-left: auto; font-size: 12px; font-weight: 600; }
+  .navlink svg { flex: none; }
+  .who { margin-top: auto; border-top: 1px solid #22324D; padding: 16px 8px 0; display: flex; gap: 10px; align-items: center; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--gold); color: var(--gold-plus);
+            display: grid; place-items: center; font-family: var(--serif); font-weight: 700; flex: none; }
+  .who input { width: 100%; background: transparent; border: 1px solid #22324D; color: #F4F6F9; border-radius: 3px;
+               padding: 4px 8px; font: 600 14px var(--sans); }
+  .who small { color: var(--navy-muted); font-size: 12px; }
+
+  /* top bar */
+  .content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  header.top { display: flex; gap: 12px; align-items: center; padding: 14px 40px; background: #fff; border-bottom: 1px solid var(--line-soft); }
+  .search { flex: 0 1 560px; display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 3px; padding: 0 14px; height: 44px; background: #F7F8FA; }
+  .search input { border: 0; outline: 0; background: transparent; font: 14px var(--sans); width: 100%; color: var(--navy); }
+  .top .spacer { flex: 1; }
+  .btn { font: 600 14px var(--sans); height: 44px; padding: 0 18px; border-radius: 3px; cursor: pointer;
+         display: inline-flex; align-items: center; gap: 8px; text-decoration: none; white-space: nowrap; }
+  .btn.ghost { border: 1px solid #9AA7BA; background: #fff; color: var(--navy); }
+  .btn.primary { border: 0; background: var(--navy); color: #fff; font-weight: 700; }
+  .btn.primary:hover { background: #1A2C4C; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.small { height: 36px; padding: 0 14px; font-size: 13px; }
+
+  main { padding: 28px 40px 56px; display: flex; flex-direction: column; gap: 24px; max-width: 1320px; width: 100%; }
+  .banner { display: flex; align-items: center; gap: 14px; border-radius: 3px; padding: 14px 18px; font-size: 14px; border: 1px solid; }
+  .banner.ok { background: var(--green-bg); border-color: var(--green-line); }
+  .banner.run { background: var(--blue-bg); border-color: #C3D4E8; }
+  .banner.warn { background: #FBF3E2; border-color: #E8D3A6; }
+  .banner.bad { background: #FBEAE7; border-color: #EBC3BC; }
+  .banner span.text { flex: 1; }
+  .pagehead { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  .eyebrow { margin: 0; font-size: 13px; color: var(--muted); }
+  .eyebrow a { color: var(--muted); }
+  h1.title { margin: 4px 0 0; font-family: var(--serif); font-size: 44px; font-weight: 600; line-height: 1.04; }
+  .subtitle { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  dl.kpis { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); background: #fff; border: 1px solid var(--line); border-radius: 3px; }
+  dl.kpis > div { padding: 20px 24px; border-right: 1px solid var(--line-soft); }
+  dl.kpis > div:last-child { border-right: 0; }
+  dl.kpis dt { font-size: 13px; color: var(--muted); }
+  dl.kpis dd.num { margin: 6px 0 0; font-family: var(--serif); font-size: 44px; line-height: 1; font-weight: 600; }
+  dl.kpis dd.note { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+  dl.kpis dd.note.good { color: var(--green); font-weight: 600; }
+
+  section.card { background: #fff; border: 1px solid var(--line); border-radius: 3px; }
+  .cardhead { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 18px 24px 0; }
+  .cardhead h2 { margin: 0; font-family: var(--serif); font-size: 28px; font-weight: 600; }
+  .live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--green); font-weight: 600; margin-left: 12px; }
+  .live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .tabs { display: flex; gap: 4px; padding: 12px 24px 0; border-bottom: 1px solid var(--line-soft); }
+  .tab { all: unset; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 12px 14px; font-size: 14px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--muted); }
+  .tab[aria-selected="true"] { color: var(--navy); font-weight: 600; border-bottom-color: var(--gold); }
+  .tab .badge { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--grey-bg); color: var(--navy); }
+  .tab[aria-selected="true"] .badge { background: var(--navy); color: #fff; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead tr { text-align: left; color: var(--muted); font-size: 12px; border-bottom: 1px solid var(--line-soft); }
+  th { padding: 12px; font-weight: 600; } th:first-child, td:first-child { padding-left: 24px; } th:last-child, td:last-child { padding-right: 24px; }
+  tbody tr { border-bottom: 1px solid var(--bg); }
+  td { padding: 16px 12px; vertical-align: top; }
+  .ptitle { font-family: var(--serif); font-size: 21px; font-weight: 600; line-height: 1.15; }
+  .ptitle a { text-decoration: none; } .ptitle a:hover { text-decoration: underline; }
+  .pid { font-size: 12px; color: var(--muted); margin-top: 2px; letter-spacing: .02em; }
+  .tablefoot { padding: 14px 24px; color: var(--muted); font-size: 13px; }
+  .empty { padding: 28px 24px; color: var(--muted); }
+
+  .status { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; font-size: 13px; white-space: nowrap; }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .status.ok { color: var(--green); } .status.bad { color: var(--red); } .status.run { color: var(--blue); } .status.idle { color: var(--muted); }
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; background: var(--grey-bg); color: var(--muted); }
+  .pill.high { background: var(--red-bg); color: var(--red); } .pill.medium { background: var(--amber-bg); color: var(--amber); }
+  .pill.low { background: var(--grey-bg); color: var(--muted); }
+  .pill.t-asserted { background: var(--red-bg); color: var(--red); } .pill.t-independent { background: var(--blue-bg); color: var(--blue); }
+  .pill.t-core { background: var(--green-bg); color: var(--green); } .pill.t-pivotal { background: var(--violet-bg); color: var(--violet); }
+  .bar { display: flex; align-items: center; gap: 14px; }
+  .bar .track { flex: 1; height: 6px; background: var(--line-soft); border-radius: 3px; overflow: hidden; min-width: 90px; }
+  .bar .fill { height: 100%; background: var(--navy); }
+  .bar b { font-family: var(--serif); font-size: 24px; font-weight: 600; min-width: 60px; text-align: right; }
+  .review { font-weight: 700; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 4px; background: none; border: 0; cursor: pointer; font: 700 14px var(--sans); color: var(--navy); padding: 0; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; padding: 16px 24px 4px; }
+  .chip { border: 1px solid var(--line); border-radius: 3px; padding: 3px 10px; font-size: 13px; background: #F7F8FA; }
+  details.more summary { cursor: pointer; color: var(--gold-dark); font-size: 13px; font-weight: 600; margin-top: 6px; }
+  details.more ul { margin: 8px 0 0; padding-left: 18px; }
+  .orig { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+  .num { font-family: var(--mono); color: var(--muted); width: 56px; }
+  .matchrow td { background: #FAFBFC; padding-top: 4px; }
+  .match { border-left: 3px solid var(--gold); padding: 8px 12px; margin: 8px 0; background: #fff; }
+  .match .score { font-family: var(--serif); font-weight: 700; font-size: 18px; }
+
+  .buckets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 16px 24px 20px; }
+  .bucket { border: 1px solid var(--line-soft); border-radius: 3px; padding: 14px 16px; }
+  .bucket h4 { margin: 0 0 8px; font-family: var(--serif); font-size: 20px; font-weight: 600; text-transform: capitalize; }
+  .bucket p { margin: 8px 0 0; font-size: 12px; color: var(--muted); word-break: break-word; }
+  .phasehead { display: flex; align-items: baseline; gap: 12px; padding: 18px 24px 0; }
+  .phasehead h3 { margin: 0; font-family: var(--serif); font-size: 22px; font-weight: 600; }
+  .phasehead span { color: var(--muted); font-size: 13px; }
+
+  .form { padding: 22px 24px 26px; display: grid; gap: 14px; max-width: 640px; }
+  .form label { font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
+  .form input { height: 44px; border: 1px solid var(--line); border-radius: 3px; padding: 0 14px; font: 15px var(--sans); }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .steps li { display: flex; gap: 12px; align-items: center; color: var(--muted); }
+  .steps li .dot { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line); flex: none; display: grid; place-items: center; font-size: 12px; }
+  .steps li.done { color: var(--navy); } .steps li.done .dot { background: var(--green); border-color: var(--green); color: #fff; }
+  .steps li.now { color: var(--navy); font-weight: 600; } .steps li.now .dot { border-color: var(--blue); border-right-color: transparent; animation: spin 0.9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  pre.raw { margin: 0; padding: 18px 24px; background: #0C1A30; color: #DCE2EC; font: 12px/1.5 var(--mono); max-height: 520px; overflow: auto; border-radius: 0 0 3px 3px; }
+  .spinner { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .9s linear infinite; flex: none; }
+  .toast { position: fixed; right: 24px; bottom: 24px; background: var(--navy); color: #fff; padding: 12px 18px; border-radius: 3px; box-shadow: 0 8px 24px rgba(12,26,48,.25); max-width: 420px; }
+
+  @media (max-width: 960px) {
+    .app { flex-direction: column; background: var(--bg); } nav.side { width: 100%; height: auto; position: static; flex-direction: row; flex-wrap: wrap; gap: 8px; padding: 12px; }
+    .navgroup h2, .who { display: none; } .navgroup { flex-direction: row; } header.top, main { padding-left: 18px; padding-right: 18px; }
+    .buckets { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side" aria-label="Workspace">
+    <a class="brand" href="#overview"><img src="/demo/assets/logo.png" alt=""><span>Patent Gap AI</span></a>
+    <div class="navgroup">
+      <h2>Main</h2>
+      <a class="navlink" href="#overview" data-nav="overview">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 2h6v6H2zM10 2h6v6h-6zM2 10h6v6H2zM10 10h6v6h-6z"/></svg>Dashboard<span class="count" id="navCount"></span></a>
+      <a class="navlink" href="#add" data-nav="add">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 3v12M3 9h12"/></svg>Fetch patent</a>
+    </div>
+    <div class="navgroup" id="caseNav">
+      <h2>Open case</h2>
+      <a class="navlink" data-casetab="claims" disabled>
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 1.5h7l3.5 3.5v11.5H4zM11 1.5V5h3.5M6.5 9h5M6.5 12h5"/></svg>Claims</a>
+      <a class="navlink" data-casetab="findings" disabled>
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 2l7.5 13h-15zM9 7v4M9 13v.5"/></svg>Findings<span class="count" id="navFindings"></span></a>
+      <a class="navlink" data-casetab="progress" disabled>
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 2h14v14H2zM2 7h14M2 12h14M7 2v14M12 2v14"/></svg>Analysis progress</a>
+      <a class="navlink" data-casetab="raw" disabled>
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4L2 9l4 5M12 4l4 5-4 5"/></svg>API response</a>
+    </div>
+    <div class="who">
+      <div class="avatar" id="avatar">U</div>
+      <div style="min-width:0;flex:1"><input id="userId" value="user1" aria-label="User ID"><small>User ID sent as X-User-ID</small></div>
+    </div>
+  </nav>
+
+  <div class="content">
+    <header class="top">
+      <form class="search" id="searchForm" role="search">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#4A5568" stroke-width="1.6"><path d="M8.5 15a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM13.5 13.5l5 5"/></svg>
+        <input id="searchInput" placeholder="Open a patent number, e.g. US1457679A" autocomplete="off">
+      </form>
+      <div class="spacer"></div>
+      <button class="btn ghost" id="refreshBtn" type="button">Refresh</button>
+      <a class="btn primary" href="#add"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" stroke="#D2A249" stroke-width="1.8"/></svg>Fetch patent</a>
+    </header>
+
+    <!-- overview -->
+    <main id="view-overview" hidden>
+      <div class="banner ok" id="ovBanner"></div>
+      <div class="pagehead">
+        <div><p class="eyebrow">Overview</p><h1 class="title">Patent gap analysis</h1>
+          <p class="subtitle">Fetch a patent by its number, then search for similar patents and products that may overlap its claims.</p></div>
+        <div class="actions"><a class="btn primary" href="#add"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" stroke="#D2A249" stroke-width="1.8"/></svg>Fetch patent</a></div>
+      </div>
+      <dl class="kpis" id="ovKpis"></dl>
+      <section class="card">
+        <div class="cardhead"><div><h2 style="display:inline">Your patents</h2><span class="live" id="ovLive">Live</span></div></div>
+        <div class="tabs" role="tablist"><button class="tab" aria-selected="true" type="button">All cases <span class="badge" id="ovCount">0</span></button></div>
+        <div style="overflow-x:auto"><table style="min-width:860px">
+          <thead><tr><th>Patent</th><th>Fetch</th><th>Analysis</th><th>Claim types</th><th>Top risk</th><th style="width:220px">Best overlap</th><th></th></tr></thead>
+          <tbody id="ovRows"></tbody></table></div>
+        <div class="tablefoot" id="ovFoot"></div>
+      </section>
+    </main>
+
+    <!-- fetch -->
+    <main id="view-add" hidden>
+      <div class="pagehead"><div><p class="eyebrow"><a href="#overview">Dashboard</a> / Fetch</p><h1 class="title">Fetch a patent</h1>
+        <p class="subtitle">POST /api/fetch-patent-by-id · downloads the patent, checks it, and lets the model label every claim and write keywords.</p></div></div>
+      <section class="card">
+        <form class="form" id="fetchForm">
+          <label>Patent publication number<input id="fetchId" placeholder="e.g. US10706083B2" autocomplete="off" required></label>
+          <div><button class="btn primary" id="fetchBtn" type="submit">Fetch patent</button></div>
+          <div id="fetchMsg"></div>
+          <ol class="steps" id="fetchSteps" hidden>
+            <li data-step="0"><span class="dot"></span>Request accepted</li>
+            <li data-step="1"><span class="dot"></span>Fetching sources, validating and labelling claims with the local model</li>
+            <li data-step="2"><span class="dot"></span>Case saved</li>
+          </ol>
+        </form>
+      </section>
+    </main>
+
+    <!-- case -->
+    <main id="view-case" hidden>
+      <div class="banner" id="caseBanner" hidden></div>
+      <div class="pagehead">
+        <div><p class="eyebrow"><a href="#overview">Dashboard</a> / <span id="caseCrumb"></span></p>
+          <h1 class="title" id="caseTitle"></h1><p class="subtitle" id="caseSub"></p></div>
+        <div class="actions">
+          <button class="btn ghost" type="button" id="caseRefresh">Refresh</button>
+          <button class="btn primary" type="button" id="analysisBtn"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#D2A249" stroke-width="1.8"><path d="M4 2.5l9 5.5-9 5.5z"/></svg>Run analysis</button>
+        </div>
+      </div>
+      <dl class="kpis" id="caseKpis"></dl>
+      <section class="card">
+        <div class="tabs" role="tablist" id="caseTabs">
+          <button class="tab" type="button" data-tab="claims">Claims <span class="badge" id="tbClaims">0</span></button>
+          <button class="tab" type="button" data-tab="findings">Findings <span class="badge" id="tbFindings">0</span></button>
+          <button class="tab" type="button" data-tab="progress">Analysis progress</button>
+          <button class="tab" type="button" data-tab="raw">API response</button>
+        </div>
+        <div data-panel="claims">
+          <div class="chips" id="caseKeywords"></div>
+          <div style="overflow-x:auto"><table style="min-width:720px">
+            <thead><tr><th>#</th><th>Type</th><th>Claim in market language</th></tr></thead><tbody id="claimRows"></tbody></table></div>
+        </div>
+        <div data-panel="findings" hidden>
+          <div style="overflow-x:auto"><table style="min-width:860px">
+            <thead><tr><th>Candidate</th><th>Bucket</th><th>Risk</th><th style="width:230px">Overlap score</th><th>Matches</th><th></th></tr></thead>
+            <tbody id="findRows"></tbody></table></div>
+          <div class="tablefoot" id="findFoot"></div>
+        </div>
+        <div data-panel="progress" hidden>
+          <div id="phasePatent"></div><div id="phaseProduct"></div>
+        </div>
+        <div data-panel="raw" hidden><pre class="raw" id="raw">—</pre></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const BUCKETS = ["asserted", "independent", "core", "pivotal"];
+const RISK = { strong: ["high", "High"], verify_paraphrased: ["medium", "Medium"], verify_wording_only: ["medium", "Medium"], weak: ["low", "Low"] };
+const RISK_ORDER = { strong: 3, verify_paraphrased: 2, verify_wording_only: 2, weak: 1 };
+const POLL = 4000;
+let caseId = "", caseTab = "claims", pollTimer = null, ovTimer = null, fetchClock = null, lastCase = null;
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid = () => $("userId").value.trim();
+const pct = (x) => (x == null || isNaN(x)) ? null : Math.round(Number(x) * 100);
+function toast(text) { const t = document.createElement("div"); t.className = "toast"; t.textContent = text; document.body.appendChild(t); setTimeout(() => t.remove(), 4200); }
+function bar(score) { const p = pct(score); return p == null ? '<span class="pid">—</span>'
+  : `<div class="bar"><div class="track"><div class="fill" style="width:${p}%"></div></div><b>${p}%</b></div>`; }
+function typePill(t) { const k = String(t || "").replace("_claim", ""); return `<span class="pill t-${esc(k)}">${esc(k || "—")}</span>`; }
+function riskPill(label) { const r = RISK[label]; return r ? `<span class="pill ${r[0]}">${r[1]}</span>` : '<span class="pill">—</span>'; }
+function fetchStatus(s, fetching) {
+  if (fetching) return '<span class="status run">Fetching</span>';
+  return { fetched: '<span class="status ok">Fetched</span>', error: '<span class="status bad">Failed</span>' }[s] || `<span class="status idle">${esc(s || "—")}</span>`;
+}
+function analysisStatus(s) {
+  return { completed: '<span class="status ok">Completed</span>', running: '<span class="status run">Running</span>',
+           error: '<span class="status bad">Error</span>' }[s] || '<span class="status idle">Not started</span>';
+}
+
+const OFFLINE = "Is app.py still running? Start it again with: python app.py";
+async function api(method, path, body) {
+  let res;
+  try {
+    res = await fetch(path, { method, headers: { "Content-Type": "application/json", "X-User-ID": uid() },
+                              body: body ? JSON.stringify(body) : undefined });
+  } catch (_) {
+    return { status: 0, data: { success: false, message: OFFLINE } };   // server stopped (Ctrl+C) or no network
+  }
+  let data = {}; try { data = await res.json(); } catch (_) { data = { message: `HTTP ${res.status}` }; }
+  return { status: res.status, data };
+}
+const STOPPED_FETCH = "The fetch stopped before it finished: the server was stopped or restarted (for example with Ctrl+C). Click “Fetch patent” to try again.";
+function showRaw(data) {
+  const copy = JSON.parse(JSON.stringify(data || {}));
+  if (copy.case && copy.case.fetched_data) copy.case.fetched_data = "(large, hidden in the demo)";
+  $("raw").textContent = JSON.stringify(copy, null, 2);
+}
+
+/* ---------------- routing ---------------- */
+function route() {
+  const h = location.hash.replace(/^#/, "") || "overview";
+  clearInterval(pollTimer); clearInterval(ovTimer);
+  ["overview", "add", "case"].forEach((v) => $(`view-${v}`).hidden = true);
+  document.querySelectorAll("[data-nav]").forEach((a) => a.removeAttribute("aria-current"));
+  if (h.startsWith("case/")) {
+    caseId = decodeURIComponent(h.slice(5)).toUpperCase(); $("view-case").hidden = false; openCase();
+  } else if (h === "add") {
+    $("view-add").hidden = false; document.querySelector('[data-nav="add"]').setAttribute("aria-current", "page");
+  } else {
+    $("view-overview").hidden = false; document.querySelector('[data-nav="overview"]').setAttribute("aria-current", "page");
+    loadOverview(); ovTimer = setInterval(loadOverview, 8000);
+  }
+  document.querySelectorAll("[data-casetab]").forEach((a) => {
+    if (h.startsWith("case/")) a.removeAttribute("disabled"); else a.setAttribute("disabled", "");
+    a.removeAttribute("aria-current");
+  });
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+
+/* ---------------- overview ---------------- */
+async function loadOverview() {
+  const { status, data } = await api("GET", "/api/cases");
+  if (status !== 200) {
+    $("ovBanner").className = "banner bad";
+    $("ovBanner").innerHTML = status === 0 ? `<span class="text"><strong>Server not reachable.</strong> ${esc(OFFLINE)}</span>`
+      : `<span class="text"><strong>Could not load cases.</strong> ${esc(data.message || "")} Check the User ID in the sidebar.</span>`;
+    $("ovLive").hidden = true;
+    $("ovRows").innerHTML = ""; return;
+  }
+  const rows = data.cases || [];
+  const running = rows.filter((r) => r.analysis_status === "running" || r.fetching);
+  const strong = rows.reduce((n, r) => n + ((r.match_labels || {}).strong || 0), 0);
+  const done = rows.filter((r) => r.analysis_status === "completed").length;
+  const matches = rows.reduce((n, r) => n + (r.matches || 0), 0);
+  $("navCount").textContent = rows.length || "";
+  $("ovCount").textContent = rows.length;
+  if (running.length) {
+    $("ovBanner").className = "banner run";
+    $("ovBanner").innerHTML = `<span class="spinner" style="color:var(--blue)"></span><span class="text"><strong>${running.length} job${running.length > 1 ? "s" : ""} running:</strong> ${running.map((r) => esc(r.case_id)).join(", ")}. This page updates on its own.</span>`;
+  } else if (strong) {
+    $("ovBanner").className = "banner warn";
+    $("ovBanner").innerHTML = `<span class="text"><strong>${strong} strong match${strong > 1 ? "es" : ""} found.</strong> Open a case and review its findings.</span>`;
+  } else {
+    $("ovBanner").className = "banner ok";
+    $("ovBanner").innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#0F4D33"/><path d="M6 10.3l2.6 2.6L14 7.4" fill="none" stroke="#fff" stroke-width="1.8"/></svg><span class="text"><strong>Nothing is running.</strong> Fetch a patent or open a case to run the analysis.</span>`;
+  }
+  $("ovKpis").innerHTML = [
+    ["Patents fetched", rows.filter((r) => r.fetch_status === "fetched").length, "Saved with labelled claims"],
+    ["Analyses completed", done, `${rows.length - done} not analysed yet`],
+    ["Matches saved", matches, "Candidates with matching claims"],
+    ["Strong matches", strong, strong ? "Need review" : "None need attention", !strong],
+  ].map(([k, v, n, good]) => `<div><dt>${k}</dt><dd class="num">${v}</dd><dd class="note ${good ? "good" : ""}">${esc(n)}</dd></div>`).join("");
+  $("ovLive").hidden = !running.length;
+  if (!rows.length) { $("ovRows").innerHTML = `<tr><td colspan="7" class="empty">No cases yet for this user. Use “Fetch patent” to add one.</td></tr>`; $("ovFoot").textContent = ""; return; }
+  rows.sort((a, b) => (b.best_score ?? -1) - (a.best_score ?? -1));
+  $("ovRows").innerHTML = rows.map((r) => {
+    const top = Object.keys(r.match_labels || {}).sort((a, b) => (RISK_ORDER[b] || 0) - (RISK_ORDER[a] || 0))[0];
+    const types = Object.entries(r.claim_types || {}).map(([t, n]) => `${t.replace("_claim", "")} ${n}`).join(" · ") || "—";
+    return `<tr><td><div class="ptitle"><a href="#case/${encodeURIComponent(r.case_id)}">${esc(r.title || r.case_id)}</a></div>
+        <div class="pid">${esc(r.case_id)}${r.owner ? " · " + esc(r.owner) : ""}</div></td>
+      <td>${fetchStatus(r.fetch_status, r.fetching)}</td><td title="${esc(r.analysis_error || "")}">${analysisStatus(r.analysis_status)}</td>
+      <td class="pid" style="font-size:13px">${esc(types)}</td><td>${top ? riskPill(top) : '<span class="pid">—</span>'}</td>
+      <td>${bar(r.best_score)}</td><td style="text-align:right"><a class="review" href="#case/${encodeURIComponent(r.case_id)}">Open</a></td></tr>`;
+  }).join("");
+  $("ovFoot").textContent = `Showing ${rows.length} case${rows.length > 1 ? "s" : ""}, highest overlap first`;
+}
+
+/* ---------------- fetch ---------------- */
+function setStep(n, failed) {
+  $("fetchSteps").hidden = false;
+  document.querySelectorAll("#fetchSteps li").forEach((li) => {
+    const s = Number(li.dataset.step); li.className = s < n ? "done" : (s === n && !failed ? "now" : "");
+    li.querySelector(".dot").textContent = s < n ? "✓" : "";
+  });
+}
+function fetchMsg(kind, html) { $("fetchMsg").innerHTML = html ? `<div class="banner ${kind}"><span class="text">${html}</span></div>` : ""; }
+$("fetchForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const id = $("fetchId").value.trim().toUpperCase(); if (!id) return;
+  fetchMsg("", ""); $("fetchBtn").disabled = true;
+  const { status, data } = await api("POST", "/api/fetch-patent-by-id", { patentId: id });
+  if (status === 409 && /already exists/i.test(data.message || "")) {
+    $("fetchBtn").disabled = false;
+    fetchMsg("warn", `<strong>${esc(id)} is already saved.</strong> <a href="#case/${encodeURIComponent(id)}">Open the case</a>.`); return;
+  }
+  if (status !== 200) { $("fetchBtn").disabled = false; setStep(0, true); fetchMsg("bad", `<strong>Not started:</strong> ${esc(data.message || status)}`); return; }
+  setStep(1); const t0 = Date.now();
+  clearInterval(fetchClock);
+  fetchClock = setInterval(async () => {
+    const secs = Math.round((Date.now() - t0) / 1000);
+    const r = await api("GET", `/api/case-status/${encodeURIComponent(id)}`);
+    const c = (r.data && r.data.case) || {};
+    const stop = (text) => { clearInterval(fetchClock); setStep(1, true); $("fetchBtn").disabled = false; fetchMsg("bad", text); };
+    if (r.status === 0) return stop(`<strong>Lost the connection.</strong> ${esc(OFFLINE)}`);
+    if (!r.data.is_fetching && c.fetch_status !== "fetched" && c.fetch_status !== "error") return stop(`<strong>Stopped.</strong> ${esc(STOPPED_FETCH)}`);
+    if (c.fetch_status === "fetched" && !r.data.is_fetching) {
+      clearInterval(fetchClock); setStep(3); $("fetchBtn").disabled = false;
+      fetchMsg("ok", `<strong>Fetched in ${Math.floor(secs / 60)}m ${secs % 60}s.</strong> Opening the case…`);
+      setTimeout(() => { location.hash = `case/${encodeURIComponent(id)}`; }, 900);
+    } else if (c.fetch_status === "error" && !r.data.is_fetching) {
+      clearInterval(fetchClock); setStep(1, true); $("fetchBtn").disabled = false;
+      fetchMsg("bad", `<strong>The fetch failed.</strong> ${esc(c.fetch_error || "")} You can try again.`);
+    } else {
+      fetchMsg("run", `<span style="display:inline-flex;gap:10px;align-items:center"><span class="spinner" style="color:var(--blue)"></span>Working for ${Math.floor(secs / 60)}m ${secs % 60}s · the local model takes a few minutes.</span>`);
+    }
+  }, POLL);
+});
+
+/* ---------------- case ---------------- */
+function selectTab(tab) {
+  caseTab = tab;
+  document.querySelectorAll("#caseTabs .tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+  document.querySelectorAll("[data-panel]").forEach((p) => p.hidden = p.dataset.panel !== tab);
+  document.querySelectorAll("[data-casetab]").forEach((a) => a.dataset.casetab === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+}
+document.querySelectorAll("#caseTabs .tab").forEach((b) => b.onclick = () => selectTab(b.dataset.tab));
+document.querySelectorAll("[data-casetab]").forEach((a) => a.onclick = () => { if (!a.hasAttribute("disabled")) selectTab(a.dataset.casetab); });
+
+async function openCase(keepTab) {
+  const { status, data } = await api("GET", `/api/case-status/${encodeURIComponent(caseId)}`);
+  if (status === 0) {
+    clearInterval(pollTimer);
+    $("caseBanner").hidden = false; $("caseBanner").className = "banner bad";
+    $("caseBanner").innerHTML = `<span class="text"><strong>Server not reachable.</strong> ${esc(OFFLINE)} Then click Refresh.</span>`;
+    $("analysisBtn").disabled = true; return;
+  }
+  if (status !== 200) {
+    clearInterval(pollTimer);
+    $("caseTitle").textContent = caseId; $("caseCrumb").textContent = caseId; $("caseSub").textContent = "";
+    $("caseBanner").hidden = false; $("caseBanner").className = "banner warn";
+    $("caseBanner").innerHTML = `<span class="text"><strong>No saved case with this number.</strong> <a href="#add">Fetch it first</a>.</span>`;
+    $("caseKpis").innerHTML = ""; return;
+  }
+  showRaw(data); lastCase = data; renderCase(data);
+  if (!keepTab) selectTab(caseTab || "claims");
+  const busy = data.analysis_status === "running" || data.is_fetching;
+  clearInterval(pollTimer);
+  if (busy) pollTimer = setInterval(() => openCase(true), POLL);
+}
+function renderCase(d) {
+  const c = d.case || {};
+  const claims = c.claims && typeof c.claims === "object" ? Object.values(c.claims).filter((x) => x && typeof x === "object") : [];
+  claims.sort((a, b) => (a.claim_number || 0) - (b.claim_number || 0));
+  const found = (Array.isArray(c.infringements) ? c.infringements : []).filter((x) => x && typeof x === "object");
+  const types = {}; claims.forEach((x) => { const t = (x.claim_type || "unlabelled").replace("_claim", ""); types[t] = (types[t] || 0) + 1; });
+  const best = Math.max(-1, ...found.map((f) => Number(f.best_similarity_score) || 0));
+  const strong = found.filter((f) => f.match_label === "strong").length;
+  const owner = [].concat(c.current_assignee || c.owners || []).filter(Boolean).join(", ");
+
+  $("caseCrumb").textContent = d.case_id; $("caseTitle").textContent = c.title || d.case_id;
+  $("caseSub").textContent = [d.case_id, owner, c.filingDate ? "filed " + c.filingDate : "", c.claims_labelled_by ? "labelled by " + c.claims_labelled_by : ""].filter(Boolean).join(" · ");
+  $("caseKpis").innerHTML = [
+    ["Claims", claims.length, Object.entries(types).map(([t, n]) => `${t} ${n}`).join(" · ") || "—"],
+    ["Analysis", { completed: "Done", running: "Running", error: "Error" }[d.analysis_status] || "—", c.analysis_time_taken ? `took ${c.analysis_time_taken}` : "Not run yet"],
+    ["Matches saved", found.length, strong ? `${strong} strong` : "Only candidates with matching claims", !found.length],
+    ["Best overlap", best >= 0 ? pct(best) + "%" : "—", "Highest claim similarity"],
+  ].map(([k, v, n, good]) => `<div><dt>${k}</dt><dd class="num">${esc(v)}</dd><dd class="note">${esc(n)}</dd></div>`).join("");
+  $("tbClaims").textContent = claims.length; $("tbFindings").textContent = found.length; $("navFindings").textContent = found.length || "";
+
+  // banner
+  const b = $("caseBanner"); b.hidden = false;
+  if (d.is_fetching) { b.className = "banner run"; b.innerHTML = `<span class="spinner" style="color:var(--blue)"></span><span class="text"><strong>Fetching…</strong> claims are being labelled by the local model.</span>`; }
+  else if (d.analysis_status === "running") { b.className = "banner run"; b.innerHTML = `<span class="spinner" style="color:var(--blue)"></span><span class="text"><strong>Analysis running.</strong> Buckets update every few seconds; see “Analysis progress”.</span>`; }
+  else if (d.analysis_status === "error") { b.className = "banner bad"; b.innerHTML = `<span class="text"><strong>The analysis failed.</strong> ${esc(c.analysis_error || "")}</span>`; }
+  else if (d.analysis_status === "completed") { b.className = strong ? "banner warn" : "banner ok";
+    b.innerHTML = `<span class="text"><strong>${found.length} candidate${found.length === 1 ? "" : "s"} with matching claims${strong ? `, ${strong} strong` : ""}.</strong> ${c.product_analysis_error ? "Products: " + esc(c.product_analysis_error) : ""}</span><a href="javascript:void 0" onclick="selectTab('findings')" style="font-weight:700">Open findings</a>`; }
+  else if (c.fetch_status === "error") { b.className = "banner bad"; b.innerHTML = `<span class="text"><strong>The fetch failed.</strong> ${esc(c.fetch_error || "")}</span>`; }
+  else b.hidden = true;
+  $("analysisBtn").disabled = c.fetch_status !== "fetched" || d.analysis_status === "running" || !!d.is_fetching;
+
+  // claims
+  $("caseKeywords").innerHTML = (c.keywords || []).map((k) => `<span class="chip">${esc(k)}</span>`).join("");
+  $("claimRows").innerHTML = claims.map((x) => `<tr><td class="num">${esc(x.claim_number ?? "")}</td><td>${typePill(x.claim_type)}</td>
+    <td>${esc(x.market_language_claim || x.documented_claim || "")}
+      <details class="more"><summary>${(x.features || []).length} features · original claim</summary>
+        <ul>${(x.features || []).map((f) => `<li>${esc(f)}</li>`).join("")}</ul><p class="orig">${esc(x.documented_claim || "")}</p></details></td></tr>`).join("")
+    || `<tr><td colspan="3" class="empty">No claims.</td></tr>`;
+
+  // findings
+  found.sort((a, b2) => (b2.best_similarity_score || 0) - (a.best_similarity_score || 0));
+  $("findRows").innerHTML = found.map((f, i) => {
+    const product = !!f.product_url, name = f.title || f.product_name || f.case_id || "Untitled", link = f.url || f.product_url || "";
+    const matches = (f.similar_claims || []).slice().sort((a, b2) => (b2.similarity_score || 0) - (a.similarity_score || 0));
+    return `<tr><td><div class="ptitle">${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(name)}</a>` : esc(name)}</div>
+        <div class="pid">${product ? "Product" : "Patent " + esc(f.case_id || "")} · ${esc(f.source || "")}</div></td>
+      <td>${typePill(f.search_bucket || "")}</td><td>${riskPill(f.match_label)}</td><td>${bar(f.best_similarity_score)}</td>
+      <td>${matches.length}</td><td style="text-align:right"><button class="review" type="button" onclick="document.getElementById('m${i}').hidden=!document.getElementById('m${i}').hidden">Review</button></td></tr>
+      <tr class="matchrow" id="m${i}" hidden><td colspan="6">${matches.map((m) => `<div class="match">
+        <span class="score">${pct(m.similarity_score)}%</span> · matches reference claim ${esc(m.ref_claim_index)} ${m.match_label ? riskPill(m.match_label) : ""}
+        <div style="margin-top:6px">${esc(m.claim)}</div>${m.justification ? `<div class="orig">${esc(m.justification)}</div>` : ""}</div>`).join("")}</td></tr>`;
+  }).join("") || `<tr><td colspan="6" class="empty">${d.analysis_status === "completed" ? "No candidate with matching claims was found." : "Run the analysis to see findings."}</td></tr>`;
+  $("findFoot").textContent = found.length ? `Showing ${found.length} candidate${found.length === 1 ? "" : "s"}, highest overlap first. Risk comes from the match label (model score and word overlap).` : "";
+
+  // progress
+  $("phasePatent").innerHTML = phase("patent", "Patents", c.patent_status_flags, c.patent_analysis_time_taken, "");
+  $("phaseProduct").innerHTML = phase("product", "Products", c.product_status_flags, c.product_analysis_time_taken, c.product_analysis_error);
+}
+function phase(cat, label, flags, took, err) {
+  flags = flags || {};
+  const boxes = BUCKETS.map((b) => {
+    const v = String(flags[`${b}_claims_${cat}_analysis`] || "Not started");
+    const cls = v.startsWith("Completed") ? "ok" : v.startsWith("Error") ? "bad" : /Start|Run/.test(v) ? "run" : "idle";
+    const why = v.startsWith("Error:") ? v.slice(6).trim() : "";
+    return `<div class="bucket"><h4>${b}</h4><span class="status ${cls}">${esc(v.split(":")[0])}</span>${why ? `<p>${esc(why)}</p>` : ""}</div>`;
+  }).join("");
+  return `<div class="phasehead"><h3>${label}</h3><span>${took ? "took " + esc(took) : ""}</span></div>
+    ${err ? `<div style="padding:10px 24px 0"><div class="banner warn"><span class="text">${esc(err)}</span></div></div>` : ""}
+    <div class="buckets">${boxes}</div>`;
+}
+$("analysisBtn").onclick = async () => {
+  $("analysisBtn").disabled = true;
+  const { status, data } = await api("POST", `/api/similarity-analysis-live/${encodeURIComponent(caseId)}`, {});
+  showRaw(data);
+  if (status !== 200 && !/already running/i.test(data.message || "")) { $("analysisBtn").disabled = false; toast(data.message || `Error ${status}`); return; }
+  toast("Analysis started. Buckets update every few seconds.");
+  selectTab("progress"); setTimeout(() => openCase(true), 800);
+};
+$("caseRefresh").onclick = () => openCase(true);
+$("refreshBtn").onclick = () => route();
+$("searchForm").addEventListener("submit", (e) => { e.preventDefault(); const v = $("searchInput").value.trim(); if (v) location.hash = `case/${encodeURIComponent(v.toUpperCase())}`; });
+$("userId").addEventListener("change", () => { try { localStorage.setItem("pg_user", uid()); } catch (_) {} $("avatar").textContent = (uid()[0] || "U").toUpperCase(); route(); });
+try { const u = localStorage.getItem("pg_user"); if (u) $("userId").value = u; } catch (_) {}
+$("avatar").textContent = (uid()[0] || "U").toUpperCase();
+route();
+</script>
+</body>
+</html>
