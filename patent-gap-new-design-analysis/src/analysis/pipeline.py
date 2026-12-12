@@ -240,6 +240,7 @@ def _known(case_id: str, case: dict, category: str) -> tuple[list[str], list[str
 
 def search_patents(case_id: str, bucket: str, extra_keywords: Optional[list] = None) -> dict:
     from src.analysis.patent_search import search_candidates
+    from src.analysis.shortlist import rank_candidates
 
     bucket = _check_bucket(bucket)
     case = _need_prepared(case_id, "patent")
@@ -259,7 +260,14 @@ def search_patents(case_id: str, bucket: str, extra_keywords: Optional[list] = N
     extra = [k.strip() for k in (extra_keywords or []) if isinstance(k, str) and k.strip()] if bst["searches"] else []
     keywords = list(dict.fromkeys(k.lower() for k in extra + list(case.get("keywords") or [])))
     known_ids, known_titles = _known(case_id, case, "patent")
-    candidates, stats = search_candidates(keywords, case.get("country") or "", known_ids, known_titles, room)
+       # fetch a larger pool, then keep the candidates whose claims are closest to this bucket's claims
+    pool = room * SIMILARITY.get("candidate_pool", 2)
+    candidates, stats = search_candidates(keywords, case.get("country") or "", known_ids, known_titles, pool)
+    ref_texts, _ = claim_lib.normalize_reference_claim_entries(
+        claim_lib.bucket_entries(case.get("claims"), bucket, flag="original"))
+    stats["pool"] = len(candidates)
+    candidates = rank_candidates(ref_texts, candidates, room)
+   # candidates, stats = search_candidates(keywords, case.get("country") or "", known_ids, known_titles, room)
     bst["searches"] += 1
     for cand in candidates:
         bst["candidates"][cand["_id"]] = cand
