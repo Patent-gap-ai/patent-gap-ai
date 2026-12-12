@@ -441,6 +441,12 @@ def run_similarity_analysis(app, case_id: str, user_id: str, overrides: dict | N
             "analysis_time_taken": f"{time.time() - started:.1f}s",
             "analysis_models": {**models, **model_manager_status()},   # + this process's orchestrator
         })
+        if ok:   # keep the matches in vector memory (never allowed to break the analysis)
+            try:
+                from memory import analysis_bridge
+                print(f"[memory] {case_id}: findings {analysis_bridge.save_findings(case_id)}", flush=True)
+            except Exception as e:  # noqa: BLE001
+                print(f"[memory] {case_id}: saving findings skipped ({type(e).__name__}: {e})", flush=True)
     except Exception as e:  # noqa: BLE001 - recorded on the case, never lost
         result.update(status="FAILURE", error=f"{type(e).__name__}: {e}")
         print(f"[similarity] {case_id} -> ERROR: {result['error']}", flush=True)

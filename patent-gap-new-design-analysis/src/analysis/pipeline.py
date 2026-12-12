@@ -274,6 +274,7 @@ def search_patents(case_id: str, bucket: str, extra_keywords: Optional[list] = N
 
 def compare_patents(case_id: str, bucket: str, candidate_ids: list, quality: str = "thorough") -> dict:
     from src.analysis.llm_tasks import compare_claims
+    from src.analysis.shortlist import shortlist_claims
 
     bucket = _check_bucket(bucket)
     case = _need_prepared(case_id, "patent")
@@ -295,7 +296,8 @@ def compare_patents(case_id: str, bucket: str, candidate_ids: list, quality: str
     for pid in ids:
         cand = bst["candidates"][pid]
         try:
-            similar = compare_claims(llm, texts, indices, "original", cand["claims"], cand["source"], cand["url"])
+            similar = compare_claims(llm, texts, indices, "original", shortlist_claims(texts, cand["claims"]),
+                                     cand["source"], cand["url"])
             similar = filter_similar_claims(similar)
             entry = {k: cand[k] for k in ("title", "abstract", "url", "source", "country", "owners", "case_id")}
             # no "infringements" key: scorer.py fills it (cases._can_serve_chart_from_stored_scores)
