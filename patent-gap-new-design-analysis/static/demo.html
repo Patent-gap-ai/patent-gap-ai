@@ -134,6 +134,12 @@
   .phasehead h3 { margin: 0; font-family: var(--serif); font-size: 22px; font-weight: 600; }
   .phasehead span { color: var(--muted); font-size: 13px; }
 
+  /* feature matrix */
+  .fm { border-bottom: 1px solid var(--line-soft); }
+  .fm table { min-width: 560px; table-layout: fixed; } .fm th a { color: inherit; }
+  .fm th:first-child { width: 30%; } .fm th { vertical-align: bottom; overflow-wrap: anywhere; }
+  .fm .pill.yes { background: var(--green-bg); color: var(--green); } .fm .pill.no { background: var(--grey-bg); color: var(--muted); }
+
   .form { padding: 22px 24px 26px; display: grid; gap: 14px; max-width: 640px; }
   .form label { font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
   .form input { height: 44px; border: 1px solid var(--line); border-radius: 3px; padding: 0 14px; font: 15px var(--sans); }
@@ -171,6 +177,8 @@
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 1.5h7l3.5 3.5v11.5H4zM11 1.5V5h3.5M6.5 9h5M6.5 12h5"/></svg>Claims</a>
       <a class="navlink" data-casetab="findings" disabled>
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 2l7.5 13h-15zM9 7v4M9 13v.5"/></svg>Findings<span class="count" id="navFindings"></span></a>
+      <a class="navlink" data-casetab="matrix" disabled>
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 2h14v14H2zM7 2v14M2 7h14M9.5 11.5l1.5 1.5 3-3.5"/></svg>Feature matrix</a>
       <a class="navlink" data-casetab="progress" disabled>
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 2h14v14H2zM2 7h14M2 12h14M7 2v14M12 2v14"/></svg>Analysis progress</a>
       <a class="navlink" data-casetab="raw" disabled>
@@ -246,6 +254,7 @@
         <div class="tabs" role="tablist" id="caseTabs">
           <button class="tab" type="button" data-tab="claims">Claims <span class="badge" id="tbClaims">0</span></button>
           <button class="tab" type="button" data-tab="findings">Findings <span class="badge" id="tbFindings">0</span></button>
+          <button class="tab" type="button" data-tab="matrix">Feature matrix <span class="badge" id="tbMatrix">0</span></button>
           <button class="tab" type="button" data-tab="progress">Analysis progress</button>
           <button class="tab" type="button" data-tab="raw">API response</button>
         </div>
@@ -260,6 +269,7 @@
             <tbody id="findRows"></tbody></table></div>
           <div class="tablefoot" id="findFoot"></div>
         </div>
+        <div data-panel="matrix" hidden><div id="matrixBody"></div><div class="tablefoot" id="matrixFoot"></div></div>
         <div data-panel="progress" hidden>
           <div id="phasePatent"></div><div id="phaseProduct"></div>
         </div>
@@ -509,9 +519,45 @@ function renderCase(d) {
   }).join("") || `<tr><td colspan="6" class="empty">${d.analysis_status === "completed" ? "No candidate with matching claims was found." : "Run the analysis to see findings."}</td></tr>`;
   $("findFoot").textContent = found.length ? `Showing ${found.length} candidate${found.length === 1 ? "" : "s"}, highest overlap first. Risk comes from the match label (model score and word overlap).` : "";
 
+  renderMatrix(c);
+
   // progress
   $("phasePatent").innerHTML = phase("patent", "Patents", c.patent_status_flags, c.patent_analysis_time_taken, "");
   $("phaseProduct").innerHTML = phase("product", "Products", c.product_status_flags, c.product_analysis_time_taken, c.product_analysis_error);
+}
+/* One table per claim: its features are the rows, the products checked for that claim are the columns. */
+let matrixShown = "";
+function renderMatrix(c) {
+  const rows = (Array.isArray(c.feature_matrix) ? c.feature_matrix : []).filter((r) => r && typeof r === "object");
+  const state = c.feature_matrix_status || "";
+  const key = JSON.stringify([c._id, rows, state, c.feature_matrix_error]);
+  if (key === matrixShown) return;            // unchanged: keep the reasons the reader has opened
+  matrixShown = key;
+  $("tbMatrix").textContent = rows.length;
+  const products = {}; (c.infringements || []).forEach((p) => { if (p && p.product_id) products[p.product_id] = p; });
+  const claims = {};
+  rows.forEach((r) => {
+    const t = claims[r.ref_claim_index] = claims[r.ref_claim_index] || { products: [], features: new Map() };
+    if (!t.products.includes(r.product_id)) t.products.push(r.product_id);
+    if (!t.features.has(r.feature)) t.features.set(r.feature, {});
+    t.features.get(r.feature)[r.product_id] = r;
+  });
+  const head = (id) => {
+    const p = products[id] || {}, name = esc(p.product_name || id), url = String(p.product_url || "");
+    return `<th>${/^https?:/i.test(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener">${name}</a>` : name}</th>`;
+  };
+  const cell = (r) => !r ? '<td class="pid">Not checked</td>' : `<td><span class="pill ${r.possible_infringement ? "yes" : "no"}">${r.possible_infringement ? "Yes" : "No"} · ${esc(r.possible_infringement_percentage)}%</span>
+      <details class="more"><summary>Why</summary><p class="orig"><b>Product feature:</b> ${esc(r.inf_claim || "none found")}</p><p class="orig">${esc(r.possible_infringement_justification)}</p></details></td>`;
+  const failed = c.feature_matrix_error ? `<p class="empty" style="color:var(--red)">${state === "partial" ? "Some checks failed: " : "The feature matrix failed: "}${esc(c.feature_matrix_error)}</p>` : "";
+  const tables = Object.keys(claims).sort((a, b) => a - b).map((i) => {
+    const t = claims[i], claim = (c.claims || {})[i] || {};
+    return `<div class="fm"><div class="phasehead"><h3>Claim ${esc(claim.claim_number || Number(i) + 1)}</h3>${typePill(claim.claim_type)}</div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Claim feature</th>${t.products.map(head).join("")}</tr></thead>
+      <tbody>${[...t.features].map(([feature, by]) => `<tr><td>${esc(feature)}</td>${t.products.map((id) => cell(by[id])).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+  }).join("");
+  $("matrixBody").innerHTML = failed + tables || `<p class="empty">${state === "skipped" ? "No products matched, so there is nothing to compare."
+    : "The feature matrix has not been built yet. It is built at the end of the analysis, when products matched."}</p>`;
+  $("matrixFoot").textContent = rows.length ? "“Yes” means the model is at least 50% confident that the product has the feature. Check the reasons yourself: the model can be wrong." : "";
 }
 function phase(cat, label, flags, took, err) {
   flags = flags || {};
