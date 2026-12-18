@@ -104,6 +104,11 @@ def choose_claim_types(llm, claims: list[tuple[int, str]], title: str = "", abst
         retry = (prompt + f"\n\nA first answer gave every claim the type {same}. The claims of a patent play "
                  "different roles: compare them and choose, for each claim, the type that fits it best.")
         types = ask_json(llm, retry, schema, check=check).types()
+    if "independent_claim" not in types.values():
+        # The model named no independent claim, but every patent has one: the first claim that stands alone.
+        standalone = [n for n in numbers if n not in dependent]
+        if standalone:
+            types[standalone[0]] = "independent_claim"
     return types
 
 
