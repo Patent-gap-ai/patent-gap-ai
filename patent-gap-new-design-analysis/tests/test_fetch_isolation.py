@@ -118,7 +118,7 @@ def test_create_patent_stores_the_llm_isolation(monkeypatch):
     assert case["claims_labelled_by"] == "llm fake-model" and case["keywords_source"] == "llm fake-model"
     assert all(c["claim_type"] in ALLOWED_CLAIM_TYPES and c["features"] and c["market_language_claim"]
                for c in case["claims"].values())
-    assert case["claims"]["0"]["claim_type"] == "asserted_claim"
+    assert case["claims"]["0"]["claim_type"] == "independent_claim"   # the model said asserted; no claim was independent
     assert case["keywords"] and case["claim_isolation"]["success"]
     assert "isolation" not in case["fetched_data"]               # the raw fetch is stored unchanged
 
