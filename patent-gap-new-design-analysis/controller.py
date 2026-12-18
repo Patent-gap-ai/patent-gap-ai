@@ -398,6 +398,7 @@ def run_similarity_analysis(app, case_id: str, user_id: str, overrides: dict | N
         now = dt.now()
         update_case(case_id, {"analysis_status": "running", "analysis_started_at": now,
                               "analysis_heartbeat_at": now, "analysis_error": "",
+                              "analysis_warning": "",
                               "analysis_started_by": user_id, "analysis_pid": os.getpid(),
                               # Backend resets both times, so the overall status waits for both phases
                               "patent_analysis_time_taken": "", "product_analysis_time_taken": ""})
@@ -429,6 +430,10 @@ def run_similarity_analysis(app, case_id: str, user_id: str, overrides: dict | N
         result["status"] = "SUCCESS" if ok else "FAILURE"
         if errors:
             result["error"] = "; ".join(errors)
+        matrix = {"status": "skipped", "error": ""}
+        if SIMILARITY["run_products"]:   # Backend: claim feature x product matrix, after the product matches are saved
+            from src.analysis import feature_matrix
+            matrix = result["feature_matrix"] = feature_matrix.run_for_case(case_id)
         models = {}
         for c in categories:                       # tool-server tasks of each phase, keyed per phase
             for task, choice in (phases[c].get("models") or {}).items():
@@ -437,9 +442,12 @@ def run_similarity_analysis(app, case_id: str, user_id: str, overrides: dict | N
             # the patent phase decides: a product phase without web search does not fail the analysis
             "analysis_status": "completed" if ok else "error",
             "analysis_error": result.get("error", ""),
+            "analysis_warning": "; ".join([f"{c}: {phases[c]['warning']}" for c in categories
+                                           if phases[c].get("warning")]
+                                          + ([f"feature matrix: {matrix['error']}"] if matrix["error"] else [])),
             "product_analysis_error": product.get("error", "") if product.get("status") == "FAILURE" else "",
             "analysis_time_taken": f"{time.time() - started:.1f}s",
-            "analysis_models": {**models, **model_manager_status()},   # + this process's orchestrator
+            "analysis_models": {**model_manager_status(), **models},   # + this process's orchestrator
         })
         if ok:   # keep the matches in vector memory (never allowed to break the analysis)
             try:

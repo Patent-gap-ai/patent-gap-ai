@@ -35,6 +35,10 @@ HEADERS = {
 }
 
 
+class PatentSearchFailed(RuntimeError):
+    """The search did not work (blocked, network error). This is NOT the same as "0 patents found"."""
+
+
 def log(message: str) -> None:
     # stderr: stdout is the MCP channel when this runs inside the tool server
     print(f"[patent-search] {message}", file=sys.stderr, flush=True)
@@ -67,6 +71,7 @@ def search_google_patents(session: requests.Session, group: list[str], country: 
         query += f"&country={country}"
     url = f"{GOOGLE_PATENTS}/xhr/query?url={quote(query, safe='')}&exp="
     hits = []
+    json_error = ""
     try:
         response = session.get(url, timeout=TIMEOUT_S)
         response.raise_for_status()
@@ -83,6 +88,7 @@ def search_google_patents(session: requests.Session, group: list[str], country: 
                                  "source": "google_patents", "owners": [_strip_tags(patent.get("assignee", ""))]})
         return hits
     except (requests.RequestException, ValueError, KeyError, IndexError) as exc:
+        json_error = f"{type(exc).__name__}: {str(exc)[:150]}"
         log(f"Google Patents JSON search failed ({exc}); trying the HTML scraper")
     try:
         from web_scraper.google_patents import GooglePatents
@@ -93,6 +99,8 @@ def search_google_patents(session: requests.Session, group: list[str], country: 
                              "owners": item.get("owners") or []})
     except Exception as exc:  # noqa: BLE001 - one failed source must not stop the other
         log(f"Google Patents HTML search failed: {exc}")
+    if not hits:
+        raise PatentSearchFailed(f"Google Patents: {json_error}")
     return hits
 
 
@@ -109,6 +117,7 @@ def search_free_patents_online(group: list[str]) -> list[dict]:
                          "url": item.get("case_data", "")})
     except Exception as exc:  # noqa: BLE001
         log(f"Free Patents Online search failed: {exc}")
+        raise PatentSearchFailed(f"Free Patents Online: {type(exc).__name__}: {str(exc)[:150]}") from exc
     return hits
 
 
@@ -147,7 +156,8 @@ def search_candidates(keywords: list[str], country: str, exclude_ids: list[str],
     {"_id", "case_id", "title", "abstract", "claims", "url", "source", "country", "owners"}."""
     session = TimeoutSession()
     session.headers.update(HEADERS)
-    stats = {"queries": 0, "hits": 0, "skipped_known": 0, "skipped_duplicate": 0, "no_claims": 0}
+    stats = {"queries": 0, "hits": 0, "skipped_known": 0, "skipped_duplicate": 0, "no_claims": 0,
+             "source_errors": []}
     excluded = {base_number(i) for i in exclude_ids if i}
     titles = [t for t in exclude_titles if t]
 
@@ -157,11 +167,20 @@ def search_candidates(keywords: list[str], country: str, exclude_ids: list[str],
     google_hits: list[dict] = []
     for group in keyword_groups(keywords):
         stats["queries"] += 1
-        fpo_hits += search_free_patents_online(group)
+        try:
+            fpo_hits += search_free_patents_online(group)
+        except PatentSearchFailed as exc:
+            stats["source_errors"].append(str(exc))
         time.sleep(REQUEST_DELAY_S)
-        google_hits += search_google_patents(session, group, country)
+        try:
+            google_hits += search_google_patents(session, group, country)
+        except PatentSearchFailed as exc:
+            stats["source_errors"].append(str(exc))
         time.sleep(REQUEST_DELAY_S)
     merged = fpo_hits + google_hits
+    if not merged and stats["source_errors"]:
+        session.close()
+        raise PatentSearchFailed("; ".join(dict.fromkeys(stats["source_errors"])))
     stats["hits"] = len(merged)
 
     picked: list[dict] = []
@@ -196,4 +215,6 @@ def search_candidates(keywords: list[str], country: str, exclude_ids: list[str],
             "owners": [o for o in hit.get("owners") or [] if o],
         })
     session.close()
+    if picked and not candidates:
+        raise PatentSearchFailed(f"{len(picked)} patents were found, but the claims of none could be read")
     return candidates, stats

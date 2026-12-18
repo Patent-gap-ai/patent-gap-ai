@@ -17,6 +17,7 @@ psutil>=5.9
 tqdm>=4.66
 google-cloud-storage>=2.10
 google-genai>=1.0
+tokenizers<1
 
 # tests
 pytest>=8.0
