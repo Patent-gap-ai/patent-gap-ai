@@ -256,6 +256,13 @@ def context_tokens() -> int:
         return LOCAL_CONTEXT_TOKENS
 
 
+# Longest answer a local model may write, in tokens. Ollama has no limit of its own, so a small model can keep
+# writing for many minutes (for example when it tries to copy a whole patent into a tool call).
+# A tool call that is cut off is not a problem: the agent code then makes the required call itself.
+MAX_TOOL_CALL_TOKENS = 400        # chat_message: choosing the next tool, or a short final answer
+MAX_ANSWER_TOKENS = 4096          # chat: JSON answers (claim isolation, comparisons, product features)
+
+
 @dataclass
 class LoadedModel:
     """A ready-to-use model handle that the agents can call."""
@@ -279,7 +286,7 @@ class LoadedModel:
         response = self.client.chat(
             model=self.tag,
             messages=messages,
-            options={**self._options(), **kwargs.pop("options", {})},
+            options={**self._options(), "num_predict": MAX_ANSWER_TOKENS, **kwargs.pop("options", {})},
             keep_alive=LLM_RUNTIME["keep_alive"],
             **kwargs,
         )
@@ -296,7 +303,7 @@ class LoadedModel:
             model=self.tag,
             messages=messages,
             tools=tools or None,
-            options={**self._options(), **kwargs.pop("options", {})},
+            options={**self._options(), "num_predict": MAX_TOOL_CALL_TOKENS, **kwargs.pop("options", {})},
             keep_alive=LLM_RUNTIME["keep_alive"],
             **kwargs,
         )

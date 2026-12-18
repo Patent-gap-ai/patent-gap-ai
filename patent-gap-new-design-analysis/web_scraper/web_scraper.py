@@ -31,6 +31,7 @@ class WebScraper:
     
     def get(self, url: str, params: dict = None):
         response = self.session.get(url, params=params, timeout=getattr(self.session, "timeout", None) or self.timeout)
+        response.raise_for_status()
         return response.text
     
     def isolate_content_by_id(self, html: str, ids: list[str]):

@@ -64,7 +64,7 @@ def _state(case_id: str) -> dict:
 def _bucket_state(case_id: str, category: str, bucket: str) -> dict:
     return _state(case_id)[category].setdefault(bucket, {
         "searches": 0, "candidates": {}, "compared": set(), "results": {}, "errors": [], "search_note": "",
-        "saved": False, "saved_ids": []})
+        "saved": False, "saved_ids": [], "failed": "", "warnings": []})
 
 
 def _check_bucket(bucket: str) -> str:
@@ -261,6 +261,7 @@ def search_patents(case_id: str, bucket: str, extra_keywords: Optional[list] = N
     known_ids, known_titles = _known(case_id, case, "patent")
     candidates, stats = search_candidates(keywords, case.get("country") or "", known_ids, known_titles, room)
     bst["searches"] += 1
+    bst["warnings"] += list(dict.fromkeys(stats.get("source_errors") or []))
     for cand in candidates:
         bst["candidates"][cand["_id"]] = cand
     bst["search_note"] = f"keywords: {', '.join(keywords[:12])}"
@@ -448,6 +449,15 @@ def save_bucket(case_id: str, category: str, bucket: str) -> dict:
     bst = _bucket_state(case_id, category, bucket)
     if bst["saved"]:
         return {"success": True, "category": category, "bucket": bucket, "saved": 0, "already_saved": True}
+    not_compared = len(bst["candidates"]) - len(bst["results"])
+    if bst["candidates"] and not bst["results"]:
+        # nothing was really compared: this must never look like "no matches"
+        reason = f"none of the {len(bst['candidates'])} candidates could be compared"
+        if bst["errors"]:
+            reason += f" ({bst['errors'][0][:200]})"
+        return skip_bucket(case_id, category, bucket, reason)
+    if not_compared:
+        bst["warnings"].append(f"{not_compared} of {len(bst['candidates'])} candidates could not be compared")
     saved, no_match, errors = [], 0, []
     for entry in bst["results"].values():
         if not entry.get("similar_claims"):
@@ -466,6 +476,8 @@ def save_bucket(case_id: str, category: str, bucket: str) -> dict:
             case = _get_case(case_id)
             sources = set(case.get("infringement_sources") or []) | {e.get("source", "") for e in saved}
             case_lib.update_case(case_id, {"infringement_sources": sorted(s for s in sources if s)})
+    if errors:
+        bst["warnings"].append(f"{len(errors)} matches could not be saved ({errors[0][:150]})")
     bst["saved"] = True
     _set_bucket_flag(case_id, category, bucket, "Completed")
     return {"success": not errors, "category": category, "bucket": bucket, "saved": len(saved),
@@ -486,6 +498,7 @@ def skip_bucket(case_id: str, category: str, bucket: str, reason: str = "") -> d
         return save_bucket(case_id, category, bucket)
     bst["saved"] = True
     reason = (reason or "the search failed").strip()[:300]
+    bst["failed"] = reason
     _set_bucket_flag(case_id, category, bucket, f"Error: {reason}")
     return {"success": True, "category": category, "bucket": bucket, "skipped": True, "reason": reason}
 
@@ -522,6 +535,8 @@ def save_results(case_id: str, category: str) -> dict:
     without = sum(1 for b in st[category].values() for r in b["results"].values() if not r.get("similar_claims"))
     return {"success": True, "category": category, "saved": saved, "without_matches": without,
             "saved_per_bucket": {b: len(v) for b, v in ids_per_bucket.items() if v},
+            "failed_buckets": {b: s["failed"] for b, s in st[category].items() if s["failed"]},
+            "warnings": [f"{b}: {w}" for b, s in st[category].items() for w in s["warnings"]],
             "score_refresh": score_error or "ok", "match_labels": labels,
             "candidate_errors": [e for b in st[category].values() for e in b["errors"]][:10],
             "models": models_used()}

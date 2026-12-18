@@ -275,9 +275,9 @@ CLAIM_ISOLATION = {
 #   run_products          : False skips the product phase (patents only)
 SIMILARITY = {
     "max_tool_steps": 60,
-    "max_candidates": 10,
+    "max_candidates": 3,
     "max_compare_per_call": 5,
-    "max_products": 10,
+    "max_products": 3,
     "search_retries": 1,
     "run_products": True,
 }

@@ -279,6 +279,22 @@ class SimilarityAgent(PatentAgent):
                 await self._do_required(ctx, required)
         return {"summary": final_text, "step_cap_reached": capped, "calls_made_by_code": forced}
 
+    @staticmethod
+    def _check_outcome(result: dict, ctx: dict, saved: dict) -> None:
+        """Decide if the phase really worked. Every bucket failed, or nothing could be saved: an error.
+        Only a part failed: the phase is completed, but with a warning."""
+        failed = saved.get("failed_buckets") or {}
+        if result.get("error"):
+            return
+        if not saved.get("success"):
+            result["error"] = f"the results could not be saved: {saved.get('error') or 'unknown error'}"
+        elif failed and len(failed) >= len(ctx["buckets"]):
+            result["error"] = "no bucket could be analysed: " + "; ".join(f"{b}: {r}" for b, r in failed.items())
+        else:
+            notes = [f"{b}: {r}" for b, r in failed.items()] + list(saved.get("warnings") or [])
+            if notes:
+                result["warning"] = "Incomplete analysis: " + "; ".join(notes)
+
     # -- one whole phase ---------------------------------------------------------------
     async def run(self, case_id: str, user_id: str, category: str = "patent",
                   overrides: Optional[dict] = None) -> dict:
@@ -327,6 +343,7 @@ class SimilarityAgent(PatentAgent):
                         _text, saved = await self._call(ctx, "save_infringements", {}, by="code")
                         result["saved"] = saved
                         result["models"] = saved.get("models") or {}
+                        self._check_outcome(result, ctx, saved)
         except Exception as exc:  # noqa: BLE001 - the server could not start or the session broke
             result["error"] = result.get("error") or f"{type(exc).__name__}: {exc}"
 
