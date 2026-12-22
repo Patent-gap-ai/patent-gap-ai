@@ -55,14 +55,18 @@ def ask_json(
     check: Optional[Callable[[T], tuple[bool, str]]] = None,
     attempts: int = MAX_ATTEMPTS,
     temperature: float = 0.0,
+    answer_format: Optional[type] = None,
 ) -> T:
     """Return schema(**reply). `check(result)` may add rules the schema cannot express; it returns
     (ok, error_message), and a failed check counts as a failed attempt.
 
     Local first, cloud as backup: when `llm` is a FallbackModel (ai_workflow/fallback.py) and the local model
     gives no valid reply in `attempts` tries, the cloud backup (Gemini) gets the same number of tries.
-    A failed call (exception) already switches to the backup inside FallbackModel. No code fallback."""
-    json_schema = inline_json_schema_refs(schema.model_json_schema())
+    A failed call (exception) already switches to the backup inside FallbackModel. No code fallback.
+
+    answer_format: a stricter model whose JSON schema is sent to the model instead of `schema`'s. The reply is
+    still read with `schema`, so the caller can correct an answer that ignored the stricter format."""
+    json_schema = inline_json_schema_refs((answer_format or schema).model_json_schema())
     result, error = _attempts(llm, prompt, schema, json_schema, system, check, attempts, temperature)
     if result is not None:
         return result

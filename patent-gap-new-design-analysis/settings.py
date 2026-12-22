@@ -273,11 +273,13 @@ CLAIM_ISOLATION = {
 #   max_products          : product pages kept per claim bucket
 #   search_retries        : extra searches the model may run per bucket with its own keywords (Backend: none)
 #   run_products          : False skips the product phase (patents only)
+#   reference_claims_per_call   : your claims sent to the model in one comparison (all claims are compared)
 SIMILARITY = {
     "max_tool_steps": 60,
     "max_candidates": 3,
     "max_compare_per_call": 5,
     "max_products": 3,
     "search_retries": 1,
+     "reference_claims_per_call": 6,   # your claims sent to the model in one comparison (all claims are compared)
     "run_products": True,
 }

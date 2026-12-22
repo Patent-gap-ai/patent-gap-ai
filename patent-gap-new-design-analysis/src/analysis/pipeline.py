@@ -216,6 +216,9 @@ def prepare_case(case_id: str, overrides: Optional[dict] = None, category: str =
         st["retail_params"] = [p.model_dump() for p in params.params]
         result["retail_search_classes"] = [{"title": p["retail_title"], "keywords": p["retail_keywords"]}
                                            for p in st["retail_params"]]
+    if category == "patent":
+        from src.analysis.patent_search import reset_search_state
+        reset_search_state()                       # a new analysis searches again
     st["prepared"][category] = True
     return result
 
@@ -236,6 +239,113 @@ def _known(case_id: str, case: dict, category: str) -> tuple[list[str], list[str
         ids += list(bst["candidates"])
         titles += [str(c.get("title") or c.get("product_name") or "") for c in bst["candidates"].values()]
     return [i for i in ids if i], [t for t in titles if t]
+
+
+# ---------------------------------------------------------------------------
+# Every candidate is compared with ALL claims of the case, whichever bucket found it.
+# The buckets still decide the order of the searches; they no longer limit the comparison.
+# ---------------------------------------------------------------------------
+def _claim_number(data: Any, index: int) -> int:
+    try:
+        return int(data.get("claim_number")) if isinstance(data, dict) and data.get("claim_number") else index + 1
+    except (TypeError, ValueError):
+        return index + 1
+
+
+def reference_batches(case: dict, flag: str = "original") -> list[list[tuple[int, str]]]:
+    """All claims of the case in groups of at most SIMILARITY["reference_claims_per_call"] for one model call:
+    [[(ref_claim_index, text), ...], ...]. A dependent claim always shares its group with the independent claim it
+    builds on, and says so, because a candidate only matches it if it also has every element of that claim."""
+    claims = case.get("claims")
+    entries: dict[int, str] = {}
+    for bucket in BUCKET_ORDER:
+        for e in claim_lib.bucket_entries(claims, bucket, flag=flag):
+            entries.setdefault(int(e["ref_claim_index"]), e["text"])
+    for key, data in (claims.items() if isinstance(claims, dict) else []):   # claims without a type
+        if str(key).isdigit() and isinstance(data, dict) and int(key) not in entries:
+            text = (data.get("market_language_claim") if flag == "market" else "") or data.get("documented_claim")
+            if isinstance(text, str) and text.strip():
+                entries[int(key)] = text.strip()
+    if not entries:
+        return []
+    raw = claims if isinstance(claims, dict) else {}
+    by_number = {_claim_number(raw.get(str(i)), i): i for i in entries}
+    parent: dict[int, int] = {}
+    for i in entries:
+        documented = (raw.get(str(i)) or {}).get("documented_claim") if raw else entries[i]
+        p = by_number.get(claim_lib.parent_claim(documented or entries[i]) or -1)
+        if p is not None and p != i:
+            parent[i] = p
+
+    def root(i: int) -> int:
+        seen = set()
+        while i in parent and i not in seen:
+            seen.add(i)
+            i = parent[i]
+        return i
+    families: dict[int, list[int]] = {}
+    for i in sorted(entries):
+        families.setdefault(root(i), []).append(i)
+
+    size = max(2, int(SIMILARITY.get("reference_claims_per_call") or 6))
+    chunks: list[list[int]] = []
+    for top, members in families.items():
+        rest = [m for m in members if m != top]
+        if not rest:
+            chunks.append([top])
+        for start in range(0, len(rest), size - 1):
+            chunks.append([top] + rest[start:start + size - 1])
+    batches, current = [], []
+    for chunk in chunks:                         # small families share a call
+        if current and len(current) + len(chunk) > size:
+            batches.append(current)
+            current = []
+        current += chunk
+
+    if current:
+        batches.append(current)
+
+    def text_of(i: int) -> str:
+        if i in parent:
+            return f"(includes every element of [index={parent[i]}]) {entries[i]}"
+        return entries[i]
+    return [[(i, text_of(i)) for i in batch] for batch in batches]
+
+
+def compare_with_all_claims(llm, batches: list, flag: str, candidate_claims: list[str], source: str, url: str,
+                            candidate_kind: str = "patent claims") -> tuple[list[dict], list[int], list[str]]:
+    """Compare one candidate with every group of reference claims.
+    Returns (matches, reference indices that were checked, errors of groups that failed). Raises when no group
+    could be compared, so the candidate is reported as failed instead of "no match"."""
+    from src.analysis.llm_tasks import compare_claims
+
+    best: dict[tuple, dict] = {}
+    checked: set[int] = set()
+    errors: list[str] = []
+    for batch in batches:
+        try:
+            items = compare_claims(llm, [t for _, t in batch], [i for i, _ in batch], flag, candidate_claims,
+                                   source, url, candidate_kind=candidate_kind)
+        except Exception as exc:  # noqa: BLE001 - the other groups are still compared; reported below
+            errors.append(f"claims {[i + 1 for i, _ in batch]}: {type(exc).__name__}: {str(exc)[:200]}")
+            continue
+        checked.update(i for i, _ in batch)
+        for item in items:                       # an independent claim can be in two groups: keep the best
+            key = (int(item["ref_claim_index"]), item["claim"])
+            if key not in best or item["similarity_score"] > best[key]["similarity_score"]:
+                best[key] = item
+    if not checked:
+        raise RuntimeError(errors[0] if errors else "no reference claims to compare")
+    return list(best.values()), sorted(checked), errors
+
+
+def _comparison_note(bst: dict, pid: str, batches: list, checked: list[int], errors: list[str]) -> dict:
+    """What was compared, stored with the candidate, so "no match" and "not checked" are never confused."""
+    every = sorted(i for batch in batches for i, _ in batch)
+    unchecked = [i for i in every if i not in checked]
+    if errors:
+        bst["warnings"].append(f"{pid}: claims {[i + 1 for i in unchecked]} could not be compared ({errors[0][:150]})")
+    return {"checked_ref_claims": checked, "unchecked_ref_claims": unchecked}
 
 
 def search_patents(case_id: str, bucket: str, extra_keywords: Optional[list] = None) -> dict:
@@ -274,17 +384,16 @@ def search_patents(case_id: str, bucket: str, extra_keywords: Optional[list] = N
 
 
 def compare_patents(case_id: str, bucket: str, candidate_ids: list, quality: str = "thorough") -> dict:
-    from src.analysis.llm_tasks import compare_claims
     from src.analysis.shortlist import shortlist_claims
 
     bucket = _check_bucket(bucket)
     case = _need_prepared(case_id, "patent")
     _check_order(case_id, "patent", bucket)
     bst = _bucket_state(case_id, "patent", bucket)
-    texts, indices = claim_lib.normalize_reference_claim_entries(
-        claim_lib.bucket_entries(case.get("claims"), bucket, flag="original"))
+    batches = reference_batches(case, "original")             # ALL claims of the case, not only this bucket's
+    texts = [t for batch in batches for _, t in batch]
     if not texts:
-        return {"success": False, "error": f"The case has no {bucket} claims."}
+        return {"success": False, "error": "The case has no claims."}
     ids = [str(i).strip().upper() for i in candidate_ids or [] if str(i).strip()]
     unknown = [i for i in ids if i not in bst["candidates"]]
     ids = [i for i in ids if i in bst["candidates"] and i not in bst["compared"]][:SIMILARITY["max_compare_per_call"]]
@@ -297,13 +406,15 @@ def compare_patents(case_id: str, bucket: str, candidate_ids: list, quality: str
     for pid in ids:
         cand = bst["candidates"][pid]
         try:
-            similar = compare_claims(llm, texts, indices, "original", shortlist_claims(texts, cand["claims"]),
-                                     cand["source"], cand["url"])
+            similar, checked, errors = compare_with_all_claims(
+                llm, batches, "original", shortlist_claims(texts, cand["claims"]), cand["source"], cand["url"])
             similar = filter_similar_claims(similar)
             entry = {k: cand[k] for k in ("title", "abstract", "url", "source", "country", "owners", "case_id")}
             # no "infringements" key: scorer.py fills it (cases._can_serve_chart_from_stored_scores)
+            # search_bucket: the bucket that FOUND the candidate; it was compared with every claim
             entry.update(claims=cand["claims"], similar_claims=similar,
-                         search_bucket=bucket, _id=f"patent_{pid}_{datetime.now():%Y%m%d%H%M%S}")
+                         search_bucket=bucket, _id=f"patent_{pid}_{datetime.now():%Y%m%d%H%M%S}",
+                         **_comparison_note(bst, pid, batches, checked, errors))
             bst["results"][pid] = entry
             best = max((s["similarity_score"] for s in similar), default=0.0)
             rows.append({"id": pid, "matches": len(similar), "best_score": round(best, 2)})
@@ -383,14 +494,12 @@ def search_products(case_id: str, bucket: str) -> dict:
 
 
 def compare_products(case_id: str, bucket: str, product_ids: list, quality: str = "thorough") -> dict:
-    from src.analysis.llm_tasks import compare_claims
-
     bucket = _check_bucket(bucket)
     case = _need_prepared(case_id, "product")
     _check_order(case_id, "product", bucket)
     bst = _bucket_state(case_id, "product", bucket)
-    texts, indices = claim_lib.normalize_reference_claim_entries(
-        claim_lib.bucket_entries(case.get("claims"), bucket, flag="market"))
+    batches = reference_batches(case, "market")               # ALL claims of the case, not only this bucket's
+    texts = [t for batch in batches for _, t in batch]
     ids = [str(i).strip().upper() for i in product_ids or [] if str(i).strip()]
     unknown = [i for i in ids if i not in bst["candidates"]]
     ids = [i for i in ids if i in bst["candidates"] and i not in bst["compared"]][:SIMILARITY["max_compare_per_call"]]
@@ -403,11 +512,13 @@ def compare_products(case_id: str, bucket: str, product_ids: list, quality: str 
     for pid in ids:
         prod = bst["candidates"][pid]
         try:
-            similar = filter_similar_claims(compare_claims(
-                llm, texts, indices, "market", prod["claims"], prod["source"], prod["product_url"],
-                candidate_kind="product features"))
+            similar, checked, errors = compare_with_all_claims(
+                llm, batches, "market", prod["claims"], prod["source"], prod["product_url"],
+                candidate_kind="product features")
+            similar = filter_similar_claims(similar)
             bst["results"][pid] = {**prod, "similar_claims": similar, "search_bucket": bucket,
-                                   "_id": f"product_{pid}_{datetime.now():%Y%m%d%H%M%S}"}
+                                   "_id": f"product_{pid}_{datetime.now():%Y%m%d%H%M%S}",
+                                   **_comparison_note(bst, pid, batches, checked, errors)}
             rows.append({"id": pid, "matches": len(similar),
                          "best_score": round(max((s["similarity_score"] for s in similar), default=0.0), 2)})
         except Exception as exc:  # noqa: BLE001
@@ -528,6 +639,12 @@ def save_results(case_id: str, category: str) -> dict:
     ids_per_bucket = {b: list(_bucket_state(case_id, category, b)["saved_ids"]) for b in BUCKET_ORDER}
     details = dict(case.get("infringement_details") or {})
     details[f"{category}_ids"] = ids_per_bucket
+    # compared with every claim, no match found: not saved as infringements, but recorded as checked
+    details[f"{category}_checked_without_matches"] = {
+        b: [{"id": r.get("case_id") or r.get("product_id") or pid, "title": r.get("title") or r.get("product_name"),
+             "checked_ref_claims": r.get("checked_ref_claims") or []}
+            for pid, r in _bucket_state(case_id, category, b)["results"].items() if not r.get("similar_claims")]
+        for b in BUCKET_ORDER}
     details["search_keywords"] = case.get("keywords") or []
     details["claim_type"] = st.get("search_type", "bucketed")
     case_lib.update_case(case_id, {"infringement_details": details})
