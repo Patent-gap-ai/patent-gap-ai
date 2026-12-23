@@ -49,10 +49,15 @@ Page URL: <url_replacement>
 
 Return JSON with:
 - "product_name": the name of the product sold on this page
-- "is_single_product_page": true only if the page describes ONE specific product that can be bought.
+- "is_single_product_page": true only if the text describes ONE specific product that can be bought.
+  A passage of a catalogue or datasheet that describes one product (a model or part number) counts as true;
+  if the passage lists several products, describe the one that best fits the patent.
   false for search results, category or listing pages, error or login pages, news or blog posts.
-- "features": up to 15 technical features of the product, each one short sentence taken from the page
-  (what the product has or does). Do not invent features that are not on the page.
+  
+- "features": up to 15 technical features of THIS product, each one a short sentence copied from the page
+  (its parts, materials, shape, dimensions, how it works). Only what the product itself has or does.
+  Do NOT list problems, symptoms, warnings, advantages over other products, or marketing claims.
+  Do not invent features that are not on the page.
 Return only the JSON object.
 
 Page text:

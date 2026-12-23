@@ -335,6 +335,7 @@ def _product_id(url: str) -> str:
 def search_products(case_id: str, bucket: str) -> dict:
     from src.analysis.llm_tasks import extract_product_features
     from src.analysis.product_search import fetch_page_text, find_product_pages
+    from src.analysis.product_evidence import assess, rank_hits
 
     bucket = _check_bucket(bucket)
     case = _need_prepared(case_id, "product")
@@ -364,6 +365,7 @@ def search_products(case_id: str, bucket: str) -> dict:
         if len(found) >= room:
             break
         hits, how = find_product_pages(param["retail_title"], features, param["retail_keywords"], owners, room)
+        hits = rank_hits(hits, features)
         how_found.append(f"{param['retail_title']}: {how}")
         links += len(hits)
         for hit in hits:
@@ -372,14 +374,21 @@ def search_products(case_id: str, bucket: str) -> dict:
             if hit["url"] in known_urls:
                 continue
             text = fetch_page_text(hit["url"])
-            details = extract_product_features(llm, text, hit["url"], case.get("title") or "") if text else None
+            details = extract_product_features(llm, text, hit["url"], case.get("title") or "", features) if text else None
             if details is None:
+                skipped += 1
+                continue
+            ev = assess(llm, details.product_name, hit["url"], features, text)
+            log(f"evidence {ev['supported']}/{ev['total']} ({ev['coverage']:.0%}) {ev['availability']} -> {ev['status']}: {hit['url']}")
+            if ev["availability"] == "discontinued" or (SIMILARITY.get("drop_unsupported_products", False)
+                                                         and ev["status"] == "rejected"):
                 skipped += 1
                 continue
             pid = _product_id(hit["url"])
             bst["candidates"][pid] = {"product_id": pid, "product_name": details.product_name,
                                       "product_url": hit["url"], "source": hit.get("seller") or hit["found_by"],
-                                      "retail_class": param["retail_title"], "claims": details.features}
+                                      "retail_class": param["retail_title"], "claims": details.features,
+                                      "evidence": {k: ev[k] for k in ("coverage", "supported", "total", "availability", "status", "note")}}
             known_urls.add(hit["url"])
             found.append(pid)
     bst["searches"] += 1

@@ -220,8 +220,12 @@ def compare_claims(llm, ref_texts: list[str], ref_indices: list[int], flag: str,
 
 
 # ---------------------------------------------------------------------------
-def extract_product_features(llm, page_text: str, url: str, patent_title: str) -> Optional[ProductFeatures]:
+def extract_product_features(llm, page_text: str, url: str, patent_title: str,
+                             claim_features: Optional[list] = None) -> Optional[ProductFeatures]:
     """Product name and features from a product page; None if the page is not a single product."""
+    if claim_features and len(page_text) > MAX_PAGE_CHARS // 2:     # a long document: read the entry that fits the claims
+        from src.analysis.shortlist import best_passage
+        page_text = best_passage(page_text, claim_features)
     prompt = (PRODUCT_FEATURE_EXTRACTOR
               .replace("<title_replacement>", patent_title or "")
               .replace("<url_replacement>", url)
@@ -239,8 +243,8 @@ def extract_product_features(llm, page_text: str, url: str, patent_title: str) -
 
 
 # ---------------------------------------------------------------------------
-def grounded_product_search(llm, title: str, features: list[str], keywords: list[str],
-                            owners: list[str], max_results: int) -> list[dict]:
+#def grounded_product_search(llm, title: str, features: list[str], keywords: list[str],
+                     #       owners: list[str], max_results: int) -> list[dict]:
     """Ask a grounded model (Gemini + Google Search) for product pages. Only URLs on hosts that
     Google actually returned are kept, so invented links are dropped (Backend did the same)."""
     owners_line = (f"Exclude products made or sold by the patent owners: {', '.join(owners)}."
@@ -269,6 +273,37 @@ def grounded_product_search(llm, title: str, features: list[str], keywords: list
                         "found_by": "gemini_grounded_search"})
     return results[:max_results]
 
+def grounded_product_search(llm, title: str, features: list[str], keywords: list[str],
+                            owners: list[str], max_results: int) -> list[dict]:
+    """Ask Gemini (with Google Search) for product pages. The prompt is plain text on purpose: asking for
+    "JSON only" made Gemini skip the web search and write links from memory. Candidates are only the pages
+    Google really returned (reply["sources"]) and links in the answer that are on those same hosts."""
+    import re
+    from urllib.parse import urlparse
+
+    owners_line = f"Do not include products made or sold by: {', '.join(owners)}. " if owners else ""
+    prompt = (f"Search the web for specific commercial products sold today of this type: {title or ''} "
+              f"({', '.join(keywords[:8])}). {owners_line}"
+              f"List up to {max_results} specific models from manufacturers, each with the link to its "
+              f"product page or datasheet.")
+    reply = llm.grounded_search(prompt, options={"temperature": 0})
+    sources = reply.get("sources") or []
+    if not sources:        # no real search happened: links written from memory cannot be trusted
+        return []
+    host = lambda u: (urlparse(u).hostname or "").lower().removeprefix("www.")  # noqa: E731
+    found = [(s["url"], s.get("title") or s.get("host", "")) for s in sources]
+    hosts = {s.get("host") for s in sources if s.get("host")}
+    for url in re.findall(r"https?://[^\s)\]>\"']+", reply.get("text") or ""):
+        if any(host(url) == h or host(url).endswith("." + h) for h in hosts):
+            found.append((url.rstrip(".,;"), host(url)))
+    results, seen = [], set()
+    for url, name in found:
+        key = url.split("#")[0].rstrip("/").lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        results.append({"name": name, "url": url, "seller": host(url), "found_by": "gemini_grounded_search"})
+    return results[:max_results]
 
 # ---------------------------------------------------------------------------
 # product analysis: retail search classes (Backend Gemini.generate_product_retail_search_params)

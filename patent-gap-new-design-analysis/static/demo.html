@@ -105,7 +105,7 @@
 
   .status { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; font-size: 13px; white-space: nowrap; }
   .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-  .status.ok { color: var(--green); } .status.bad { color: var(--red); } .status.run { color: var(--blue); } .status.idle { color: var(--muted); }
+  .status.ok { color: var(--green); } .status.bad { color: var(--red); } .status.run { color: var(--blue); } .status.warn { color: #9a6a00; } .status.idle { color: var(--muted); }
   .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; background: var(--grey-bg); color: var(--muted); }
   .pill.high { background: var(--red-bg); color: var(--red); } .pill.medium { background: var(--amber-bg); color: var(--amber); }
   .pill.low { background: var(--grey-bg); color: var(--muted); }
@@ -563,9 +563,14 @@ function phase(cat, label, flags, took, err) {
   flags = flags || {};
   const boxes = BUCKETS.map((b) => {
     const v = String(flags[`${b}_claims_${cat}_analysis`] || "Not started");
-    const cls = v.startsWith("Completed") ? "ok" : v.startsWith("Error") ? "bad" : /Start|Run/.test(v) ? "run" : "idle";
-    const why = v.startsWith("Error:") ? v.slice(6).trim() : "";
-    return `<div class="bucket"><h4>${b}</h4><span class="status ${cls}">${esc(v.split(":")[0])}</span>${why ? `<p>${esc(why)}</p>` : ""}</div>`;
+    const noClaims = /no .*claims provided/i.test(v);                 // the patent has no claim of this type: not an error
+    const blocked = /PatentSearchFailed|HTTPError: (403|503)/.test(v);   // the patent websites refused the search
+    const cls = noClaims ? "idle" : blocked ? "warn" : v.startsWith("Completed") ? "ok" : v.startsWith("Error") ? "bad" : /Start|Run/.test(v) ? "run" : "idle";
+    const label = noClaims ? "No claims" : blocked ? "Not searched" : v.split(":")[0];
+    const why = noClaims ? "This patent has no claims of this type, so there was nothing to analyse."
+      : blocked ? "The patent websites refused the search (HTTP 403 or 503), so this bucket was not covered. Run it again later or from another network."
+      : v.startsWith("Error:") ? v.slice(6).trim() : "";
+    return `<div class="bucket"><h4>${b}</h4><span class="status ${cls}">${esc(label)}</span>${why ? `<p>${esc(why)}</p>` : ""}</div>`;
   }).join("");
   return `<div class="phasehead"><h3>${label}</h3><span>${took ? "took " + esc(took) : ""}</span></div>
     ${err ? `<div style="padding:10px 24px 0"><div class="banner warn"><span class="text">${esc(err)}</span></div></div>` : ""}

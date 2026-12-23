@@ -22,3 +22,5 @@ tokenizers<1
 # tests
 pytest>=8.0
 mongomock>=4.1
+
+pypdf

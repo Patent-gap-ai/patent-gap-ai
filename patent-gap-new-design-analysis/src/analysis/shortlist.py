@@ -51,3 +51,19 @@ def rank_candidates(ref_texts: list[str], candidates: list[dict], keep: int) -> 
         return candidates[:keep]
     order = sorted(range(len(candidates)), key=lambda i: -best.get(i, -1.0))
     return [candidates[i] for i in order[:keep]]
+
+
+def best_passage(text: str, ref_texts: list[str], size: int = 3000, overlap: int = 300) -> str:
+    """The passage of a long document closest to the reference texts. A catalogue holds hundreds of products
+    and only one entry matters, so the model reads that passage instead of the first pages.
+    Never raises: if scoring fails, the start of the text is returned."""
+    if len(text) <= size or not ref_texts:
+        return text
+    chunks = [text[i:i + size] for i in range(0, len(text) - overlap, size - overlap)]
+    try:
+        from src.analysis import scorer
+        scores, _method, _raw = scorer._pair_scores_matrix(list(ref_texts), chunks)
+        return max(chunks, key=lambda c: max(scores.get((r, c), 0.0) for r in ref_texts))
+    except Exception as e:  # noqa: BLE001 - a missing passage ranking must never stop the analysis
+        print(f"LOG: passage ranking skipped ({type(e).__name__}: {e})")
+        return text[:size]
