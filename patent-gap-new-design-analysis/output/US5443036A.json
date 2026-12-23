@@ -1,6 +1,6 @@
 {
   "patent_id": "US5443036A",
-  "fetched_at": "2026-12-18T17:04:25.172856+00:00",
+  "fetched_at": "2026-12-19T13:18:03.563052+00:00",
   "sources": {
     "uspto": null,
     "google_patents": {
@@ -80,7 +80,7 @@
     "success": true,
     "claims_total": 4,
     "claim_types": {
-      "core_claim": 1,
+      "independent_claim": 1,
       "asserted_claim": 2,
       "pivotal_claim": 1
     },
@@ -97,12 +97,12 @@
       "Fascination"
     ],
     "model": "llama3.2-3b",
-    "time_taken": "77.3s"
+    "time_taken": "25.3s"
   },
   "db_insert": {
-    "success": true,
-    "message": "Case US5443036A created successfully",
+    "success": false,
+    "message": "Case US5443036A already exists",
     "case_id": "US5443036A",
-    "alert_id": "1797613640428"
+    "alert_id": "1797686330089"
   }
 }

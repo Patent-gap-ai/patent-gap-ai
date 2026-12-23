@@ -1,0 +1,15 @@
+{
+  "case_id": "US1457679A",
+  "product": {
+    "status": "FAILURE",
+    "category": "product",
+    "error": "RuntimeError: Cannot reach Ollama at http://localhost:11434. Is it installed and running? (`ollama serve`) -> Failed to connect to Ollama. Please check that Ollama is downloaded, running and accessible. https://ollama.com/download"
+  },
+  "patent": {
+    "status": "FAILURE",
+    "category": "patent",
+    "error": "RuntimeError: Cannot reach Ollama at http://localhost:11434. Is it installed and running? (`ollama serve`) -> Failed to connect to Ollama. Please check that Ollama is downloaded, running and accessible. https://ollama.com/download"
+  },
+  "status": "FAILURE",
+  "error": "patent: RuntimeError: Cannot reach Ollama at http://localhost:11434. Is it installed and running? (`ollama serve`) -> Failed to connect to Ollama. Please check that Ollama is downloaded, running and accessible. https://ollama.com/download; product: RuntimeError: Cannot reach Ollama at http://localhost:11434. Is it installed and running? (`ollama serve`) -> Failed to connect to Ollama. Please check that Ollama is downloaded, running and accessible. https://ollama.com/download"
+}

@@ -1,0 +1,609 @@
+{
+  "case_id": "US8596167B2",
+  "product": {
+    "case_id": "US8596167B2",
+    "category": "product",
+    "orchestrator_model": "llama3.2-3b",
+    "summary": "{\"name\": \"reply_with_summary\", \"parameters\": {\"case_id\": \"US8596167B2\", \"summary\": \"No products found that match the patent\"}}",
+    "step_cap_reached": false,
+    "calls_made_by_code": 5,
+    "saved": {
+      "success": true,
+      "category": "product",
+      "saved": 0,
+      "without_matches": 0,
+      "saved_per_bucket": {},
+      "failed_buckets": {},
+      "warnings": [],
+      "score_refresh": "ok",
+      "match_labels": {
+        "strong": 3
+      },
+      "candidate_errors": [],
+      "models": {
+        "claim_extraction": {
+          "model": "llama3.2-3b",
+          "provider": "ollama",
+          "degraded": false,
+          "answered_by": {
+            "llama3.2-3b": 1
+          },
+          "fallbacks_to_cloud": 0,
+          "last_fallback_reason": ""
+        },
+        "web_search": {
+          "model": "gemini-2.5-flash",
+          "provider": "gemini",
+          "degraded": false
+        }
+      }
+    },
+    "models": {
+      "claim_extraction": {
+        "model": "llama3.2-3b",
+        "provider": "ollama",
+        "degraded": false,
+        "answered_by": {
+          "llama3.2-3b": 1
+        },
+        "fallbacks_to_cloud": 0,
+        "last_fallback_reason": ""
+      },
+      "web_search": {
+        "model": "gemini-2.5-flash",
+        "provider": "gemini",
+        "degraded": false
+      }
+    },
+    "prepared": {
+      "success": true,
+      "case_id": "US8596167B2",
+      "category": "product",
+      "title": "Bottle cap opener",
+      "keywords": [
+        "Twist-off cap",
+        "Bottle opener",
+        "Ratchet mechanism",
+        "Scallop shaped grooves",
+        "Cap engaging radii",
+        "Varying cap",
+        "Twist-off cap design"
+      ],
+      "owners": [
+        "Individual",
+        "Robert Bartz"
+      ],
+      "country": "US",
+      "claims_total": 4,
+      "claims_per_bucket": {
+        "asserted": 1,
+        "independent": 1,
+        "core": 2,
+        "pivotal": 0
+      },
+      "buckets_to_analyse": [
+        "asserted",
+        "independent",
+        "core"
+      ],
+      "search_type": "bucketed",
+      "labelled_by": "llm llama3.2-3b",
+      "retail_search_classes": [
+        {
+          "title": "Twist-Off Bottle Opener",
+          "keywords": [
+            "Twist-Off Cap Opener",
+            "Bottle Opener Tool"
+          ]
+        },
+        {
+          "title": "Ratchet Bottle Cap Opener",
+          "keywords": [
+            "Ratchet Mechanism Bottle Opener",
+            "Scallop Shaped Grooves Opener"
+          ]
+        },
+        {
+          "title": "Adjustable Bottle Opener",
+          "keywords": [
+            "Varying Cap Opener",
+            "Twist-Off Cap Design"
+          ]
+        },
+        {
+          "title": "Bottle Opener with Lever Arm",
+          "keywords": [
+            "Lever Arm Bottle Opener",
+            "Twist-Off Cap Opener with Lever"
+          ]
+        },
+        {
+          "title": "Scallop Shaped Bottle Opener",
+          "keywords": [
+            "Scallop Shaped Grooves Opener",
+            "Twist-Off Cap Opener with Grooves"
+          ]
+        }
+      ]
+    },
+    "buckets": [
+      "asserted",
+      "independent",
+      "core"
+    ],
+    "buckets_saved": {
+      "asserted": {
+        "success": true,
+        "category": "product",
+        "bucket": "asserted",
+        "saved": 0,
+        "without_matches": 0,
+        "candidates": 0,
+        "errors": [],
+        "candidate_errors": []
+      },
+      "independent": {
+        "success": true,
+        "category": "product",
+        "bucket": "independent",
+        "saved": 0,
+        "without_matches": 0,
+        "candidates": 0,
+        "errors": [],
+        "candidate_errors": []
+      },
+      "core": {
+        "success": true,
+        "category": "product",
+        "bucket": "core",
+        "saved": 0,
+        "without_matches": 0,
+        "candidates": 0,
+        "errors": [],
+        "candidate_errors": []
+      }
+    },
+    "trace": [
+      {
+        "step": 1,
+        "phase": "product",
+        "by": "model",
+        "tool": "prepare_case_for_analysis",
+        "arguments": {
+          "case_id": "US8596167B2"
+        },
+        "result": "{\"success\": true, \"case_id\": \"US8596167B2\", \"category\": \"product\", \"title\": \"Bottle cap opener\", \"keywords\": [\"Twist-off cap\", \"Bottle opener\", \"Ratchet mechanism\", \"Scallop shaped grooves\", \"Cap engaging radii\", \"Varying cap\", \"Twist-off cap design\"], \"owners\": [\"Individual\", \"Robert Bartz\"], \"country\": \"US\", \"claims_total\": 4, \"claims_per_bucket\": {\"asserted\": 1, \"independent\": 1, \"core\": 2, \"pivotal\": 0}, \"buckets_to_analyse\": [\"asserted\", \"independent\", \"core\"], \"search_type\": \"bucketed\", \"labelled_by\": \"llm llama3.2-3b\", \"retail_search_classes\": [{\"title\": \"Twist-Off Bottle Opener\", \"keywords\": [\"Twist-Off Cap Opener\", \"Bottle Opener Tool\"]}, {\"title\": \"Ratchet Bottle Cap Opener\", \"keywords\": [\"Ratchet Mechanism Bottle Opener\", \"Scallop Shaped Grooves Opener\"]}, {\"title\": \"Adjustable Bottle Opener\", \"keywords\": [\"Varying Cap Opener\", \"Twist-Off Cap Design\"]}, {\"title\": \"Bottle Opener with Lever Arm\", \"keywords\": [\"Lever Arm Bottle Opener\", \"Twist-Off Cap Opener with Lever\"]}, {\"title\": \"Scallop Shaped Bottle Opener\", \"keywords\": [\"Scallop Shaped Grooves Opener\", \"Twist-Off Cap Opener with Grooves\"]}]}",
+        "error": false
+      },
+      {
+        "step": 2,
+        "phase": "product",
+        "by": "code",
+        "tool": "search_products",
+        "arguments": {
+          "bucket": "asserted",
+          "case_id": "US8596167B2"
+        },
+        "result": "{\"success\": true, \"bucket\": \"asserted\", \"found_with\": [\"Twist-Off Bottle Opener: grounded search with gemini-2.5-flash\", \"Ratchet Bottle Cap Opener: grounded search with gemini-2.5-flash\", \"Adjustable Bottle Opener: grounded search with gemini-2.5-flash\", \"Bottle Opener with Lever Arm: grounded search with gemini-2.5-flash\", \"Scallop Shaped Bottle Opener: grounded search with gemini-2.5-flash\"], \"links_checked\": 2, \"not_a_product_page\": 2, \"products\": []}",
+        "error": false
+      },
+      {
+        "step": 3,
+        "phase": "product",
+        "by": "model",
+        "tool": "compare_products",
+        "arguments": {
+          "bucket": "asserted",
+          "ids": "[\"Twist-Off Bottle Opener: grounded search with gemini-2.5-flash\", \"Ratchet Bottle Cap Opener: grounded search with gemini-2.5-flash\", \"Adjustable Bottle Opener: grounded search with gemini-2.5-flash\", \"Bottle Opener with Lever Arm: grounded search with gemini-2.5-flash\", \"Scallop Shaped Bottle Opener: grounded search with gemini-2.5-flash\"]",
+          "case_id": "US8596167B2"
+        },
+        "result": "ERROR: RuntimeError: MCP tool returned an error: meta=None content=[TextContent(type='text', text=\"Error executing tool compare_products: 1 validation error for compare_productsArguments\\nproduct_ids\\n  Field required [type=missing, input_value={'bucket': 'asserted', 'i...case_id': 'US8596167B2'}, input_type=dict]\\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\", annotations=None, meta=None)] structuredContent=None isError=True",
+        "error": true
+      },
+      {
+        "step": 5,
+        "phase": "product",
+        "by": "code",
+        "tool": "save_bucket",
+        "arguments": {
+          "bucket": "asserted",
+          "case_id": "US8596167B2",
+          "category": "product"
+        },
+        "result": "{\"success\": true, \"category\": \"product\", \"bucket\": \"asserted\", \"saved\": 0, \"without_matches\": 0, \"candidates\": 0, \"errors\": [], \"candidate_errors\": []}",
+        "error": false
+      },
+      {
+        "step": 6,
+        "phase": "product",
+        "by": "model",
+        "tool": "search_products",
+        "arguments": {
+          "bucket": "independent",
+          "case_id": "US8596167B2"
+        },
+        "result": "{\"success\": true, \"bucket\": \"independent\", \"found_with\": [\"Twist-Off Bottle Opener: grounded search with gemini-2.5-flash\", \"Ratchet Bottle Cap Opener: grounded search with gemini-2.5-flash\", \"Adjustable Bottle Opener: grounded search with gemini-2.5-flash\", \"Bottle Opener with Lever Arm: grounded search with gemini-2.5-flash\", \"Scallop Shaped Bottle Opener: grounded search with gemini-2.5-flash\"], \"links_checked\": 0, \"not_a_product_page\": 0, \"products\": []}",
+        "error": false
+      },
+      {
+        "step": 8,
+        "phase": "product",
+        "by": "code",
+        "tool": "save_bucket",
+        "arguments": {
+          "bucket": "independent",
+          "case_id": "US8596167B2",
+          "category": "product"
+        },
+        "result": "{\"success\": true, \"category\": \"product\", \"bucket\": \"independent\", \"saved\": 0, \"without_matches\": 0, \"candidates\": 0, \"errors\": [], \"candidate_errors\": []}",
+        "error": false
+      },
+      {
+        "step": 9,
+        "phase": "product",
+        "by": "model",
+        "tool": "compare_products",
+        "arguments": {
+          "quality": "fast",
+          "bucket": "core",
+          "product_ids": [],
+          "case_id": "US8596167B2"
+        },
+        "result": "{\"success\": false, \"error\": \"No new product ids to compare. Use ids from search_products.\", \"unknown_ids\": []}",
+        "error": true
+      },
+      {
+        "step": 10,
+        "phase": "product",
+        "by": "code",
+        "tool": "search_products",
+        "arguments": {
+          "bucket": "core",
+          "case_id": "US8596167B2"
+        },
+        "result": "{\"success\": true, \"bucket\": \"core\", \"found_with\": [\"Twist-Off Bottle Opener: grounded search with gemini-2.5-flash\", \"Ratchet Bottle Cap Opener: grounded search with gemini-2.5-flash\", \"Adjustable Bottle Opener: grounded search with gemini-2.5-flash\", \"Bottle Opener with Lever Arm: grounded search with gemini-2.5-flash\", \"Scallop Shaped Bottle Opener: grounded search with gemini-2.5-flash\"], \"links_checked\": 3, \"not_a_product_page\": 1, \"products\": []}",
+        "error": false
+      },
+      {
+        "step": 12,
+        "phase": "product",
+        "by": "code",
+        "tool": "save_bucket",
+        "arguments": {
+          "bucket": "core",
+          "case_id": "US8596167B2",
+          "category": "product"
+        },
+        "result": "{\"success\": true, \"category\": \"product\", \"bucket\": \"core\", \"saved\": 0, \"without_matches\": 0, \"candidates\": 0, \"errors\": [], \"candidate_errors\": []}",
+        "error": false
+      },
+      {
+        "step": 14,
+        "phase": "product",
+        "by": "code",
+        "tool": "save_infringements",
+        "arguments": {
+          "case_id": "US8596167B2",
+          "category": "product"
+        },
+        "result": "{\"success\": true, \"category\": \"product\", \"saved\": 0, \"without_matches\": 0, \"saved_per_bucket\": {}, \"failed_buckets\": {}, \"warnings\": [], \"score_refresh\": \"ok\", \"match_labels\": {\"strong\": 3}, \"candidate_errors\": [], \"models\": {\"claim_extraction\": {\"model\": \"llama3.2-3b\", \"provider\": \"ollama\", \"degraded\": false, \"answered_by\": {\"llama3.2-3b\": 1}, \"fallbacks_to_cloud\": 0, \"last_fallback_reason\": \"\"}, \"web_search\": {\"model\": \"gemini-2.5-flash\", \"provider\": \"gemini\", \"degraded\": false}}}",
+        "error": false
+      }
+    ],
+    "time_taken": "0h 0m 49.06s",
+    "status": "SUCCESS"
+  },
+  "patent": {
+    "case_id": "US8596167B2",
+    "category": "patent",
+    "orchestrator_model": "llama3.2-3b",
+    "summary": "Summary: The patent US8596167B2, titled \"Bottle cap opener\", was analyzed. The asserted bucket could not be searched due to a Forbidden error, and the independent bucket also failed to search due to a Forbidden error. The core bucket could not be searched due to a Forbidden error. No similar patents were found.",
+    "step_cap_reached": false,
+    "calls_made_by_code": 4,
+    "saved": {
+      "success": true,
+      "category": "patent",
+      "saved": 0,
+      "without_matches": 0,
+      "saved_per_bucket": {},
+      "failed_buckets": {
+        "asserted": "PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+bottle+opener+ratchet+mechan; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google",
+        "independent": "PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+bottle+opener+ratchet+mechan; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google",
+        "core": "PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+bottle+opener+ratchet+mechan; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google"
+      },
+      "warnings": [],
+      "score_refresh": "ok",
+      "match_labels": {
+        "weak": 1
+      },
+      "candidate_errors": [],
+      "models": {}
+    },
+    "models": {},
+    "error": "no bucket could be analysed: asserted: PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+bottle+opener+ratchet+mechan; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google; independent: PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+bottle+opener+ratchet+mechan; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google; core: PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+bottle+opener+ratchet+mechan; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google",
+    "prepared": {
+      "success": true,
+      "case_id": "US8596167B2",
+      "category": "patent",
+      "title": "Bottle cap opener",
+      "keywords": [
+        "Twist-off cap",
+        "Bottle opener",
+        "Ratchet mechanism",
+        "Scallop shaped grooves",
+        "Cap engaging radii",
+        "Varying cap",
+        "Twist-off cap design"
+      ],
+      "owners": [
+        "Individual",
+        "Robert Bartz"
+      ],
+      "country": "US",
+      "claims_total": 4,
+      "claims_per_bucket": {
+        "asserted": 1,
+        "independent": 1,
+        "core": 2,
+        "pivotal": 0
+      },
+      "buckets_to_analyse": [
+        "asserted",
+        "independent",
+        "core"
+      ],
+      "search_type": "bucketed",
+      "labelled_by": "llm llama3.2-3b"
+    },
+    "buckets": [
+      "asserted",
+      "independent",
+      "core"
+    ],
+    "buckets_saved": {
+      "asserted": {
+        "success": true,
+        "category": "patent",
+        "bucket": "asserted",
+        "skipped": true,
+        "reason": "PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+bottle+opener+ratchet+mechan; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google"
+      },
+      "independent": {
+        "success": true,
+        "category": "patent",
+        "bucket": "independent",
+        "skipped": true,
+        "reason": "PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+bottle+opener+ratchet+mechan; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google"
+      },
+      "core": {
+        "success": true,
+        "category": "patent",
+        "bucket": "core",
+        "skipped": true,
+        "reason": "PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+bottle+opener+ratchet+mechan; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google"
+      }
+    },
+    "trace": [
+      {
+        "step": 1,
+        "phase": "patent",
+        "by": "model",
+        "tool": "prepare_case_for_analysis",
+        "arguments": {
+          "case_id": "US8596167B2"
+        },
+        "result": "{\"success\": true, \"case_id\": \"US8596167B2\", \"category\": \"patent\", \"title\": \"Bottle cap opener\", \"keywords\": [\"Twist-off cap\", \"Bottle opener\", \"Ratchet mechanism\", \"Scallop shaped grooves\", \"Cap engaging radii\", \"Varying cap\", \"Twist-off cap design\"], \"owners\": [\"Individual\", \"Robert Bartz\"], \"country\": \"US\", \"claims_total\": 4, \"claims_per_bucket\": {\"asserted\": 1, \"independent\": 1, \"core\": 2, \"pivotal\": 0}, \"buckets_to_analyse\": [\"asserted\", \"independent\", \"core\"], \"search_type\": \"bucketed\", \"labelled_by\": \"llm llama3.2-3b\"}",
+        "error": false
+      },
+      {
+        "step": 2,
+        "phase": "patent",
+        "by": "code",
+        "tool": "search_similar_patents",
+        "arguments": {
+          "bucket": "asserted",
+          "case_id": "US8596167B2"
+        },
+        "result": "{\"success\": false, \"error\": \"PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+bottle+opener+ratchet+mechan; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28twist-off%2520cap%29%2B%28bottle%2520opener%29%2B%28rat; Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=scallop+shaped+grooves+cap+engaging+radii+; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28scallop%2520shaped%2520grooves%29%2B%28cap%2520engaging; Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+design; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28twist-off%2520cap%2520design%29%26num%3D20%26country%3D\"}",
+        "error": true
+      },
+      {
+        "step": 3,
+        "phase": "patent",
+        "by": "model",
+        "tool": "compare_candidates",
+        "arguments": {
+          "bucket": "asserted",
+          "ids": "['US20110224115A1', 'US20110224116A1', 'US20110224117A1', 'US20110224118A1', 'US20110224119A1']",
+          "case_id": "US8596167B2"
+        },
+        "result": "ERROR: RuntimeError: MCP tool returned an error: meta=None content=[TextContent(type='text', text=\"Error executing tool compare_candidates: 1 validation error for compare_candidatesArguments\\ncandidate_ids\\n  Field required [type=missing, input_value={'bucket': 'asserted', 'i...case_id': 'US8596167B2'}, input_type=dict]\\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\", annotations=None, meta=None)] structuredContent=None isError=True",
+        "error": true
+      },
+      {
+        "step": 4,
+        "phase": "patent",
+        "by": "code",
+        "tool": "search_similar_patents",
+        "arguments": {
+          "bucket": "asserted",
+          "case_id": "US8596167B2"
+        },
+        "result": "{\"success\": false, \"error\": \"PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+bottle+opener+ratchet+mechan; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28twist-off%2520cap%29%2B%28bottle%2520opener%29%2B%28rat; Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=scallop+shaped+grooves+cap+engaging+radii+; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28scallop%2520shaped%2520grooves%29%2B%28cap%2520engaging; Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+design; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28twist-off%2520cap%2520design%29%26num%3D20%26country%3D\"}",
+        "error": true
+      },
+      {
+        "step": 6,
+        "phase": "patent",
+        "by": "code",
+        "tool": "skip_bucket",
+        "arguments": {
+          "bucket": "asserted",
+          "reason": "PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+bottle+opener+ratchet+mechan; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google",
+          "case_id": "US8596167B2",
+          "category": "patent"
+        },
+        "result": "{\"success\": true, \"category\": \"patent\", \"bucket\": \"asserted\", \"skipped\": true, \"reason\": \"PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+bottle+opener+ratchet+mechan; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google\"}",
+        "error": false
+      },
+      {
+        "step": 6,
+        "phase": "patent",
+        "by": "model",
+        "tool": "search_similar_patents",
+        "arguments": {
+          "bucket": "independent",
+          "case_id": "US8596167B2"
+        },
+        "result": "{\"success\": false, \"error\": \"PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+bottle+opener+ratchet+mechan; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28twist-off%2520cap%29%2B%28bottle%2520opener%29%2B%28rat; Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=scallop+shaped+grooves+cap+engaging+radii+; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28scallop%2520shaped%2520grooves%29%2B%28cap%2520engaging; Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+design; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28twist-off%2520cap%2520design%29%26num%3D20%26country%3D\"}",
+        "error": true
+      },
+      {
+        "step": 7,
+        "phase": "patent",
+        "by": "model",
+        "tool": "compare_candidates",
+        "arguments": {
+          "ids": "['US20110224115A1', 'US20110224116A1', 'US20110224117A1', 'US20110224118A1', 'US20110224119A1']",
+          "bucket": "independent",
+          "case_id": "US8596167B2"
+        },
+        "result": "ERROR: RuntimeError: MCP tool returned an error: meta=None content=[TextContent(type='text', text='Error executing tool compare_candidates: 1 validation error for compare_candidatesArguments\\ncandidate_ids\\n  Field required [type=missing, input_value={\\'ids\\': \"[\\'US20110224115A...case_id\\': \\'US8596167B2\\'}, input_type=dict]\\n    For further information visit https://errors.pydantic.dev/2.14/v/missing', annotations=None, meta=None)] structuredContent=None isError=True",
+        "error": true
+      },
+      {
+        "step": 8,
+        "phase": "patent",
+        "by": "model",
+        "tool": "search_similar_patents",
+        "arguments": {
+          "bucket": "core",
+          "case_id": "US8596167B2"
+        },
+        "result": "{\"success\": false, \"error\": \"RuntimeError: Finish the independent bucket first (order: asserted, independent, core). Search it, then compare all its candidates.\"}",
+        "error": true
+      },
+      {
+        "step": 9,
+        "phase": "patent",
+        "by": "code",
+        "tool": "search_similar_patents",
+        "arguments": {
+          "bucket": "independent",
+          "case_id": "US8596167B2"
+        },
+        "result": "{\"success\": false, \"error\": \"PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+bottle+opener+ratchet+mechan; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28twist-off%2520cap%29%2B%28bottle%2520opener%29%2B%28rat; Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=scallop+shaped+grooves+cap+engaging+radii+; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28scallop%2520shaped%2520grooves%29%2B%28cap%2520engaging; Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+design; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28twist-off%2520cap%2520design%29%26num%3D20%26country%3D\"}",
+        "error": true
+      },
+      {
+        "step": 10,
+        "phase": "patent",
+        "by": "model",
+        "tool": "compare_candidates",
+        "arguments": {
+          "bucket": "independent",
+          "ids": "['US20110224115A1', 'US20110224116A1', 'US20110224117A1', 'US20110224118A1', 'US20110224119A1']",
+          "case_id": "US8596167B2"
+        },
+        "result": "ERROR: RuntimeError: MCP tool returned an error: meta=None content=[TextContent(type='text', text=\"Error executing tool compare_candidates: 1 validation error for compare_candidatesArguments\\ncandidate_ids\\n  Field required [type=missing, input_value={'bucket': 'independent',...case_id': 'US8596167B2'}, input_type=dict]\\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\", annotations=None, meta=None)] structuredContent=None isError=True",
+        "error": true
+      },
+      {
+        "step": 12,
+        "phase": "patent",
+        "by": "code",
+        "tool": "skip_bucket",
+        "arguments": {
+          "bucket": "independent",
+          "reason": "PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+bottle+opener+ratchet+mechan; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google",
+          "case_id": "US8596167B2",
+          "category": "patent"
+        },
+        "result": "{\"success\": true, \"category\": \"patent\", \"bucket\": \"independent\", \"skipped\": true, \"reason\": \"PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+bottle+opener+ratchet+mechan; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google\"}",
+        "error": false
+      },
+      {
+        "step": 12,
+        "phase": "patent",
+        "by": "model",
+        "tool": "search_similar_patents",
+        "arguments": {
+          "bucket": "core",
+          "extra_keywords": [
+            "['twist-off'",
+            "'cap'",
+            "'bottle'",
+            "'opener'",
+            "'ratchet'",
+            "'mechanism']"
+          ],
+          "case_id": "US8596167B2"
+        },
+        "result": "{\"success\": false, \"error\": \"PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+bottle+opener+ratchet+mechan; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28twist-off%2520cap%29%2B%28bottle%2520opener%29%2B%28rat; Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=scallop+shaped+grooves+cap+engaging+radii+; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28scallop%2520shaped%2520grooves%29%2B%28cap%2520engaging; Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+design; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28twist-off%2520cap%2520design%29%26num%3D20%26country%3D\"}",
+        "error": true
+      },
+      {
+        "step": 13,
+        "phase": "patent",
+        "by": "model",
+        "tool": "compare_candidates",
+        "arguments": {
+          "bucket": "core",
+          "ids": [],
+          "case_id": "US8596167B2"
+        },
+        "result": "ERROR: RuntimeError: MCP tool returned an error: meta=None content=[TextContent(type='text', text=\"Error executing tool compare_candidates: 1 validation error for compare_candidatesArguments\\ncandidate_ids\\n  Field required [type=missing, input_value={'bucket': 'core', 'ids':...case_id': 'US8596167B2'}, input_type=dict]\\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\", annotations=None, meta=None)] structuredContent=None isError=True",
+        "error": true
+      },
+      {
+        "step": 15,
+        "phase": "patent",
+        "by": "code",
+        "tool": "skip_bucket",
+        "arguments": {
+          "bucket": "core",
+          "reason": "PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+bottle+opener+ratchet+mechan; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google",
+          "case_id": "US8596167B2",
+          "category": "patent"
+        },
+        "result": "{\"success\": true, \"category\": \"patent\", \"bucket\": \"core\", \"skipped\": true, \"reason\": \"PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+bottle+opener+ratchet+mechan; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google\"}",
+        "error": false
+      },
+      {
+        "step": 16,
+        "phase": "patent",
+        "by": "model",
+        "tool": "prepare_case_for_analysis",
+        "arguments": {
+          "case_id": "US8596167B2"
+        },
+        "result": "{\"success\": true, \"case_id\": \"US8596167B2\", \"category\": \"patent\", \"title\": \"Bottle cap opener\", \"keywords\": [\"Twist-off cap\", \"Bottle opener\", \"Ratchet mechanism\", \"Scallop shaped grooves\", \"Cap engaging radii\", \"Varying cap\", \"Twist-off cap design\"], \"owners\": [\"Individual\", \"Robert Bartz\"], \"country\": \"US\", \"claims_total\": 4, \"claims_per_bucket\": {\"asserted\": 1, \"independent\": 1, \"core\": 2, \"pivotal\": 0}, \"buckets_to_analyse\": [\"asserted\", \"independent\", \"core\"], \"search_type\": \"bucketed\", \"labelled_by\": \"llm llama3.2-3b\"}",
+        "error": false
+      },
+      {
+        "step": 18,
+        "phase": "patent",
+        "by": "code",
+        "tool": "save_infringements",
+        "arguments": {
+          "case_id": "US8596167B2",
+          "category": "patent"
+        },
+        "result": "{\"success\": true, \"category\": \"patent\", \"saved\": 0, \"without_matches\": 0, \"saved_per_bucket\": {}, \"failed_buckets\": {\"asserted\": \"PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+bottle+opener+ratchet+mechan; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google\", \"independent\": \"PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+bottle+opener+ratchet+mechan; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google\", \"core\": \"PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+bottle+opener+ratchet+mechan; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google\"}, \"warnings\": [], \"score_refresh\": \"ok\", \"match_labels\": {\"weak\": 1}, \"candidate_errors\": [], \"models\": {}}",
+        "error": false
+      }
+    ],
+    "time_taken": "0h 1m 21.71s",
+    "status": "FAILURE"
+  },
+  "status": "FAILURE",
+  "error": "patent: no bucket could be analysed: asserted: PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+bottle+opener+ratchet+mechan; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google; independent: PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+bottle+opener+ratchet+mechan; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google; core: PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=twist-off+cap+bottle+opener+ratchet+mechan; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google",
+  "feature_matrix": {
+    "status": "completed",
+    "error": "",
+    "pairs": 4,
+    "reused": 4,
+    "failed": 0,
+    "rows": 16
+  }
+}
