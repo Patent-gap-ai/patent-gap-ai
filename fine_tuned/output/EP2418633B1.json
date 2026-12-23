@@ -1,0 +1,32 @@
+{
+  "patent_id": "EP2418633B1",
+  "fetched_at": "2026-12-23T10:07:41.807485+00:00",
+  "sources": {
+    "uspto": null,
+    "google_patents": null,
+    "free_patents_online": null
+  },
+  "source_errors": {
+    "uspto": "API key is required to use the USPTO Patent File Wrapper API.\nTo obtain an API key:\n1. Create a USPTO.gov account at https://www.uspto.gov/\n2. Log in to the API Key Manager at https://account.uspto.gov/api-manager/\n3. Request an API key for the Patent File Wrapper API service\nThen initialize with: USPTOPatentAPI(api_key='your-api-key')",
+    "google_patents": "Google Patents returned no patent details.",
+    "free_patents_online": "HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&srch=top&query_txt=EP2418633B1"
+  },
+  "validation": {
+    "status": "FAILURE",
+    "valid": false,
+    "errors": [
+      "validate_patent_information was not called."
+    ]
+  },
+  "fetch_attempts": 3,
+  "isolation": {
+    "success": false,
+    "error": "isolate_claims was not called."
+  },
+  "db_insert": {
+    "success": false,
+    "message": "Case EP2418633B1 was not created: no validation result for the latest fetch (it returned no usable data, or validate_patent_information was not called).",
+    "case_id": "EP2418633B1",
+    "alert_id": "1798020471081"
+  }
+}

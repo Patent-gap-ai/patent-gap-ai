@@ -85,6 +85,130 @@ def create_patent():
     result = c.create_patent(data, str(user_id).strip())
     return jsonify(result), (200 if result["success"] else 400)
 
+# =====================================================================
+# ADDED ROUTES: user update/delete, patent get/update/delete, alerts, report
+# =====================================================================
+def _auth():
+    """(user_id, None) when the caller is a known user, else (None, error response)."""
+    user_id = get_user_id()
+    if _blank(user_id):
+        return None, (jsonify({"success": False, "message": "Invalid User ID"}), 409)
+    user_id = str(user_id).strip()
+    if not c.user_exists(user_id):
+        return None, (jsonify({"success": False, "message": "Unauthorized call"}), 401)
+    return user_id, None
+
+
+def _reply(result: dict):
+    status = result.pop("status", None)
+    return jsonify(result), (200 if result.get("success") else (status or 400))
+
+
+@app.route("/api/update-user/<target_id>", methods=["POST", "PUT"])
+def update_user(target_id):
+    user_id, err = _auth()
+    if err:
+        return err
+    if target_id != user_id:
+        return jsonify({"success": False, "message": "Permission denied"}), 403
+    return _reply(c.update_user(user_id, request.get_json(silent=True) or {}))
+
+
+@app.route("/api/delete-user/<target_id>", methods=["DELETE", "POST"])
+def delete_user(target_id):
+    user_id, err = _auth()
+    if err:
+        return err
+    if target_id != user_id:
+        return jsonify({"success": False, "message": "Permission denied"}), 403
+    body = request.get_json(silent=True) or {}
+    flag = request.args.get("deletePatents") or body.get("deletePatents")
+    delete_patents = str(flag).strip().lower() in ("1", "true", "yes")
+    return _reply(c.delete_user(user_id, delete_patents))
+
+
+@app.route("/api/patent/<case_id>", methods=["GET"])
+def get_patent_by_id(case_id):
+    user_id, err = _auth()
+    if err:
+        return err
+    return _reply(c.get_patent_for_user(case_id, user_id))
+
+
+@app.route("/api/update-patent/<case_id>", methods=["POST", "PUT"])
+def update_patent(case_id):
+    user_id, err = _auth()
+    if err:
+        return err
+    data = request.get_json(silent=True)
+    if not data:
+        return jsonify({"success": False, "message": "No data provided"}), 400
+    return _reply(c.update_patent(case_id, data, user_id))
+
+
+@app.route("/api/delete-patent/<case_id>", methods=["DELETE", "POST"])
+def delete_patent(case_id):
+    user_id, err = _auth()
+    if err:
+        return err
+    return _reply(c.delete_patent(case_id, user_id))
+
+
+@app.route("/api/alerts", methods=["GET"])
+def get_alerts():
+    user_id, err = _auth()
+    if err:
+        return err
+    patent_id = (request.args.get("patentId") or "").strip().upper()
+    try:
+        return jsonify({"success": True, "alerts": c.get_alerts_for_user(user_id, patent_id)}), 200
+    except Exception as e:  # noqa: BLE001
+        return jsonify({"success": False, "message": f"Error getting alerts: {e}"}), 500
+
+
+@app.route("/api/generate-report/<case_id>", methods=["GET", "POST"])
+def generate_report(case_id):
+    user_id, err = _auth()
+    if err:
+        return err
+    return _reply(c.generate_report(case_id, user_id))
+
+
+# =====================================================================
+# ADDED ROUTES: Upload File tab + Batch Upload tab
+# =====================================================================
+@app.route("/api/upload-patent-file", methods=["POST"])
+def upload_patent_file():
+    user_id, err = _auth()
+    if err:
+        return err
+    f = request.files.get("file")
+    raw = f.read() if f and f.filename else b""
+    return _reply(c.upload_patent_file(
+        app, user_id, f.filename if f else "", raw,
+        request.form.get("projectName"), request.form.get("patentId"), request.form.get("keywords")))
+
+
+@app.route("/api/bulk-upload-patents", methods=["POST"])
+def bulk_upload_patents():
+    user_id, err = _auth()
+    if err:
+        return err
+    files = []
+    for key in request.files:
+        for f in request.files.getlist(key):
+            if f and f.filename:
+                files.append((f.filename, f.read()))
+    return _reply(c.start_bulk_upload(app, files, user_id))
+
+
+@app.route("/api/bulk-upload-status/<batch_id>", methods=["GET"])
+def bulk_upload_status(batch_id):
+    user_id, err = _auth()
+    if err:
+        return err
+    return _reply(c.get_bulk_status(batch_id, user_id))
+
 
 # ---------------- 4. START AI ANALYSIS (same work as 5; kept for existing callers) ----------------
 @app.route("/api/start-ai-analysis/<case_id>", methods=["POST"])

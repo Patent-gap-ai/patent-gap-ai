@@ -187,7 +187,7 @@ class _ClaimTypeAnswer(BaseModel):
         return {int(k.split("_", 1)[1]): v for k, v in self.model_dump().items()}
 
 
-def claim_type_schema(numbers: list[int]) -> type[BaseModel]:
+def claim_type_schema(numbers: list[int], dependent: "set[int] | frozenset[int]" = frozenset()) -> type[BaseModel]:
     """Step 1 of the claim isolation: the type of EVERY claim, chosen with the whole patent in view (Backend
     decides the types in one call over the whole patent too).
 
@@ -195,7 +195,10 @@ def claim_type_schema(numbers: list[int]) -> type[BaseModel]:
     JSON schema goes to the model as its output format, so Ollama (and Gemini) can only produce every claim
     exactly once with an allowed type: a small model cannot repeat or leave out a claim."""
     allowed = Literal["asserted_claim", "independent_claim", "core_claim", "pivotal_claim"]
-    fields = {f"claim_{n}": (allowed, ...) for n in numbers}
+    # A dependent claim cannot be independent: that option is not even offered, so the model cannot pick it
+    # (Ollama and Gemini both follow the allowed values of the answer format).
+    not_independent = Literal["asserted_claim", "core_claim", "pivotal_claim"]
+    fields = {f"claim_{n}": (not_independent if n in dependent else allowed, ...) for n in numbers}
     return create_model("ClaimTypeSelection", __base__=_ClaimTypeAnswer, **fields)
 
 

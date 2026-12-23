@@ -81,6 +81,17 @@ def _feature_check(texts: dict[int, str]):
     return check
 
 
+def _no_dependent_independent(types: dict[int, str], dependent: set[int]) -> dict[int, str]:
+    """A dependent claim the model still called independent_claim becomes asserted_claim (Backend's default
+    type), so a small model's mistake never stops a fetch. Logged when it happens."""
+    wrong = sorted(n for n in dependent if types.get(n) == "independent_claim")
+    if wrong:
+        print(f"[claim isolation] claims {wrong} depend on another claim: changed independent_claim to "
+              "asserted_claim", file=sys.stderr, flush=True)
+        types = {**types, **{n: "asserted_claim" for n in wrong}}
+    return types
+
+
 def choose_claim_types(llm, claims: list[tuple[int, str]], title: str = "", abstract: str = "") -> dict[int, str]:
     """Step 1: the type of every claim, chosen by the LLM in ONE call with all claims in view (Backend's
     model also sees the whole patent at once). The answer has one required field per claim, limited to the
@@ -94,16 +105,28 @@ def choose_claim_types(llm, claims: list[tuple[int, str]], title: str = "", abst
               .replace("<abstract_replacement>", _cut(abstract or "", 1500))
               .replace("<claims_replacement>", "\n".join(_claim_line(n, t, TYPE_CLAIM_CHARS) for n, t in claims))
               .replace("<shape_replacement>", shape))
-    schema = claim_type_schema(numbers)
-    check = (lambda r: verify_claim_types(r.types(), dependent))
-    types = ask_json(llm, prompt, schema, check=check).types()
+    schema = claim_type_schema(numbers)                       # reads the answer
+    offered = claim_type_schema(numbers, dependent)           # sent to the model: no independent for dependents
+    replies = {"n": 0}
+
+    def check(reply):
+        # Strict for the first STRICT_FEATURE_REPLIES replies; a later reply is corrected by the code below
+        # instead of failing the whole fetch.
+        replies["n"] += 1
+        if replies["n"] > STRICT_FEATURE_REPLIES:
+            return True, ""
+        return verify_claim_types(reply.types(), dependent)
+    types = _no_dependent_independent(
+        ask_json(llm, prompt, schema, check=check, answer_format=offered).types(), dependent)
     if len(types) >= 3 and len(set(types.values())) == 1:
         # Every claim got the same type (a small model often answers independent_claim for all): ask once
         # more with that said. The second answer is kept whatever it is, so this never fails a fetch.
         same = next(iter(types.values()))
         retry = (prompt + f"\n\nA first answer gave every claim the type {same}. The claims of a patent play "
                  "different roles: compare them and choose, for each claim, the type that fits it best.")
-        types = ask_json(llm, retry, schema, check=check).types()
+        replies["n"] = 0
+        types = _no_dependent_independent(
+            ask_json(llm, retry, schema, check=check, answer_format=offered).types(), dependent)
     if "independent_claim" not in types.values():
         # The model named no independent claim, but every patent has one: the first claim that stands alone.
         standalone = [n for n in numbers if n not in dependent]

@@ -1,0 +1,724 @@
+{
+  "case_id": "US5443036A",
+  "product": {
+    "case_id": "US5443036A",
+    "category": "product",
+    "orchestrator_model": "llama3.2-3b",
+    "summary": "{\"name\": \"reply_with_summary\", \"parameters\": {\"case_id\": \"US5443036A\", \"summary\": \"The product analysis is complete. All buckets (asserted, independent, pivotal) have been compared with their respective products. The results show that all products in the pivotal bucket have matches saved, indicating a strong similarity with the patent claims. The independent bucket also has matches saved, while the asserted bucket has 1 product with matches saved. The analysis suggests that the patent claims are closely related to the products in the pivotal and independent buckets.\"}}",
+    "step_cap_reached": false,
+    "calls_made_by_code": 5,
+    "saved": {
+      "success": true,
+      "category": "product",
+      "saved": 5,
+      "without_matches": 0,
+      "saved_per_bucket": {
+        "asserted": 1,
+        "independent": 1,
+        "pivotal": 3
+      },
+      "failed_buckets": {},
+      "warnings": [],
+      "score_refresh": "ok",
+      "match_labels": {
+        "verify_paraphrased": 1,
+        "strong": 6
+      },
+      "candidate_errors": [],
+      "models": {
+        "claim_extraction": {
+          "model": "llama3.2-3b",
+          "provider": "ollama",
+          "degraded": false,
+          "answered_by": {
+            "llama3.2-3b": 6
+          },
+          "fallbacks_to_cloud": 0,
+          "last_fallback_reason": ""
+        },
+        "web_search": {
+          "model": "gemini-2.5-flash",
+          "provider": "gemini",
+          "degraded": false
+        },
+        "claim_comparison": {
+          "model": "llama3.2-3b",
+          "provider": "ollama",
+          "degraded": false,
+          "answered_by": {
+            "llama3.2-3b": 5
+          },
+          "fallbacks_to_cloud": 0,
+          "last_fallback_reason": ""
+        }
+      }
+    },
+    "models": {
+      "claim_extraction": {
+        "model": "llama3.2-3b",
+        "provider": "ollama",
+        "degraded": false,
+        "answered_by": {
+          "llama3.2-3b": 6
+        },
+        "fallbacks_to_cloud": 0,
+        "last_fallback_reason": ""
+      },
+      "web_search": {
+        "model": "gemini-2.5-flash",
+        "provider": "gemini",
+        "degraded": false
+      },
+      "claim_comparison": {
+        "model": "llama3.2-3b",
+        "provider": "ollama",
+        "degraded": false,
+        "answered_by": {
+          "llama3.2-3b": 5
+        },
+        "fallbacks_to_cloud": 0,
+        "last_fallback_reason": ""
+      }
+    },
+    "prepared": {
+      "success": true,
+      "case_id": "US5443036A",
+      "category": "product",
+      "title": "Method of exercising a cat",
+      "keywords": [
+        "Laser",
+        "Exercise",
+        "Cat",
+        "Aerobic",
+        "Beam",
+        "Pattern",
+        "Chase",
+        "Invisible Light",
+        "Unrestrained",
+        "Fascination"
+      ],
+      "owners": [
+        "Individual",
+        "Kevin T. Amiss",
+        "Martin H. Abbott"
+      ],
+      "country": "US",
+      "claims_total": 4,
+      "claims_per_bucket": {
+        "asserted": 2,
+        "independent": 1,
+        "core": 0,
+        "pivotal": 1
+      },
+      "buckets_to_analyse": [
+        "asserted",
+        "independent",
+        "pivotal"
+      ],
+      "search_type": "bucketed",
+      "labelled_by": "llm llama3.2-3b",
+      "retail_search_classes": [
+        {
+          "title": "Laser Pointer Toy",
+          "keywords": [
+            "Laser Pointer",
+            "Cat Toy",
+            "Exercise Toy",
+            "Feline Fun",
+            "Interactive Play"
+          ]
+        },
+        {
+          "title": "Cat Exercise Mat",
+          "keywords": [
+            "Cat Exercise Mat",
+            "Feline Fitness",
+            "Laser Beam Trainer",
+            "Cat Agility",
+            "Pet Play Area"
+          ]
+        },
+        {
+          "title": "Cat Laser Pointer",
+          "keywords": [
+            "Cat Laser Pointer",
+            "Laser Pointer for Cats",
+            "Feline Laser Toy",
+            "Cat Play Toy",
+            "Interactive Laser"
+          ]
+        },
+        {
+          "title": "Cat Agility Equipment",
+          "keywords": [
+            "Cat Agility Equipment",
+            "Feline Obstacle Course",
+            "Cat Exercise Equipment",
+            "Cat Play Equipment",
+            "Feline Fitness Equipment"
+          ]
+        },
+        {
+          "title": "Cat Play Tunnel",
+          "keywords": [
+            "Cat Play Tunnel",
+            "Feline Play Tunnel",
+            "Cat Exercise Tunnel",
+            "Cat Agility Tunnel",
+            "Feline Fun Tunnel"
+          ]
+        }
+      ]
+    },
+    "buckets": [
+      "asserted",
+      "independent",
+      "pivotal"
+    ],
+    "buckets_saved": {
+      "asserted": {
+        "success": true,
+        "category": "product",
+        "bucket": "asserted",
+        "saved": 1,
+        "without_matches": 0,
+        "candidates": 1,
+        "errors": [],
+        "candidate_errors": []
+      },
+      "independent": {
+        "success": true,
+        "category": "product",
+        "bucket": "independent",
+        "saved": 1,
+        "without_matches": 0,
+        "candidates": 1,
+        "errors": [],
+        "candidate_errors": []
+      },
+      "pivotal": {
+        "success": true,
+        "category": "product",
+        "bucket": "pivotal",
+        "saved": 3,
+        "without_matches": 0,
+        "candidates": 3,
+        "errors": [],
+        "candidate_errors": []
+      }
+    },
+    "trace": [
+      {
+        "step": 1,
+        "phase": "product",
+        "by": "model",
+        "tool": "prepare_case_for_analysis",
+        "arguments": {
+          "case_id": "US5443036A"
+        },
+        "result": "{\"success\": true, \"case_id\": \"US5443036A\", \"category\": \"product\", \"title\": \"Method of exercising a cat\", \"keywords\": [\"Laser\", \"Exercise\", \"Cat\", \"Aerobic\", \"Beam\", \"Pattern\", \"Chase\", \"Invisible Light\", \"Unrestrained\", \"Fascination\"], \"owners\": [\"Individual\", \"Kevin T. Amiss\", \"Martin H. Abbott\"], \"country\": \"US\", \"claims_total\": 4, \"claims_per_bucket\": {\"asserted\": 2, \"independent\": 1, \"core\": 0, \"pivotal\": 1}, \"buckets_to_analyse\": [\"asserted\", \"independent\", \"pivotal\"], \"search_type\": \"bucketed\", \"labelled_by\": \"llm llama3.2-3b\", \"retail_search_classes\": [{\"title\": \"Laser Pointer Toy\", \"keywords\": [\"Laser Pointer\", \"Cat Toy\", \"Exercise Toy\", \"Feline Fun\", \"Interactive Play\"]}, {\"title\": \"Cat Exercise Mat\", \"keywords\": [\"Cat Exercise Mat\", \"Feline Fitness\", \"Laser Beam Trainer\", \"Cat Agility\", \"Pet Play Area\"]}, {\"title\": \"Cat Laser Pointer\", \"keywords\": [\"Cat Laser Pointer\", \"Laser Pointer for Cats\", \"Feline Laser Toy\", \"Cat Play Toy\", \"Interactive Laser\"]}, {\"title\": \"Cat Agility Equipment\", \"keywords\": [\"Cat Agility Equipment\", \"Feline Obstacle Course\", \"Cat Exercise Equipment\", \"Cat Play Equipment\", \"Feline Fitness Equipment\"]}, {\"title\": \"Cat Play Tunnel\", \"keywords\": [\"Cat Play Tunnel\", \"Feline Play Tunnel\", \"Cat Exercise Tunnel\", \"Cat Agility Tunnel\", \"Feline Fun Tunnel\"]}]}",
+        "error": false
+      },
+      {
+        "step": 2,
+        "phase": "product",
+        "by": "code",
+        "tool": "search_products",
+        "arguments": {
+          "bucket": "asserted",
+          "case_id": "US5443036A"
+        },
+        "result": "{\"success\": true, \"bucket\": \"asserted\", \"found_with\": [\"Laser Pointer Toy: grounded search with gemini-2.5-flash\", \"Cat Exercise Mat: grounded search with gemini-2.5-flash\", \"Cat Laser Pointer: grounded search with gemini-2.5-flash\", \"Cat Agility Equipment: grounded search with gemini-2.5-flash\", \"Cat Play Tunnel: grounded search with gemini-2.5-flash\"], \"links_checked\": 16, \"not_a_product_page\": 14, \"products\": [{\"id\": \"FERPLAST-COM-EF8BBE93\", \"name\": \"PHANTOM\", \"url\": \"https://www.ferplast.com/products/phantom\", \"features\": 14}]}",
+        "error": false
+      },
+      {
+        "step": 3,
+        "phase": "product",
+        "by": "model",
+        "tool": "compare_products",
+        "arguments": {
+          "bucket": "asserted",
+          "ids": [
+            "FERPLAST-COM-EF8BBE93"
+          ],
+          "case_id": "US5443036A"
+        },
+        "result": "ERROR: RuntimeError: MCP tool returned an error: meta=None content=[TextContent(type='text', text=\"Error executing tool compare_products: 1 validation error for compare_productsArguments\\nproduct_ids\\n  Field required [type=missing, input_value={'bucket': 'asserted', 'i...'case_id': 'US5443036A'}, input_type=dict]\\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\", annotations=None, meta=None)] structuredContent=None isError=True",
+        "error": true
+      },
+      {
+        "step": 4,
+        "phase": "product",
+        "by": "code",
+        "tool": "compare_products",
+        "arguments": {
+          "bucket": "asserted",
+          "product_ids": [
+            "FERPLAST-COM-EF8BBE93"
+          ],
+          "case_id": "US5443036A"
+        },
+        "result": "{\"success\": true, \"bucket\": \"asserted\", \"model\": \"llama3.2-3b\", \"results\": [{\"id\": \"FERPLAST-COM-EF8BBE93\", \"matches\": 2, \"best_score\": 1.0}], \"not_compared_yet\": [], \"unknown_ids\": []}",
+        "error": false
+      },
+      {
+        "step": 6,
+        "phase": "product",
+        "by": "code",
+        "tool": "save_bucket",
+        "arguments": {
+          "bucket": "asserted",
+          "case_id": "US5443036A",
+          "category": "product"
+        },
+        "result": "{\"success\": true, \"category\": \"product\", \"bucket\": \"asserted\", \"saved\": 1, \"without_matches\": 0, \"candidates\": 1, \"errors\": [], \"candidate_errors\": []}",
+        "error": false
+      },
+      {
+        "step": 6,
+        "phase": "product",
+        "by": "model",
+        "tool": "search_products",
+        "arguments": {
+          "bucket": "independent",
+          "case_id": "US5443036A"
+        },
+        "result": "{\"success\": true, \"bucket\": \"independent\", \"found_with\": [\"Laser Pointer Toy: grounded search with gemini-2.5-flash\", \"Cat Exercise Mat: grounded search with gemini-2.5-flash\", \"Cat Laser Pointer: grounded search with gemini-2.5-flash\", \"Cat Agility Equipment: grounded search with gemini-2.5-flash\", \"Cat Play Tunnel: grounded search with gemini-2.5-flash\"], \"links_checked\": 19, \"not_a_product_page\": 14, \"products\": [{\"id\": \"SERENELIFEHOME-COM-E9ACAB75\", \"name\": \"Smart Interactive Pet Laser Pointer Toy\", \"url\": \"https://serenelifehome.com/products/slctla40\", \"features\": 10}]}",
+        "error": false
+      },
+      {
+        "step": 7,
+        "phase": "product",
+        "by": "model",
+        "tool": "compare_products",
+        "arguments": {
+          "bucket": "independent",
+          "ids": [
+            "SERENELIFEHOME-COM-E9ACAB75"
+          ],
+          "case_id": "US5443036A"
+        },
+        "result": "ERROR: RuntimeError: MCP tool returned an error: meta=None content=[TextContent(type='text', text=\"Error executing tool compare_products: 1 validation error for compare_productsArguments\\nproduct_ids\\n  Field required [type=missing, input_value={'bucket': 'independent',...'case_id': 'US5443036A'}, input_type=dict]\\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\", annotations=None, meta=None)] structuredContent=None isError=True",
+        "error": true
+      },
+      {
+        "step": 8,
+        "phase": "product",
+        "by": "code",
+        "tool": "compare_products",
+        "arguments": {
+          "bucket": "independent",
+          "product_ids": [
+            "SERENELIFEHOME-COM-E9ACAB75"
+          ],
+          "case_id": "US5443036A"
+        },
+        "result": "{\"success\": true, \"bucket\": \"independent\", \"model\": \"llama3.2-3b\", \"results\": [{\"id\": \"SERENELIFEHOME-COM-E9ACAB75\", \"matches\": 7, \"best_score\": 0.8}], \"not_compared_yet\": [], \"unknown_ids\": []}",
+        "error": false
+      },
+      {
+        "step": 10,
+        "phase": "product",
+        "by": "code",
+        "tool": "save_bucket",
+        "arguments": {
+          "bucket": "independent",
+          "case_id": "US5443036A",
+          "category": "product"
+        },
+        "result": "{\"success\": true, \"category\": \"product\", \"bucket\": \"independent\", \"saved\": 1, \"without_matches\": 0, \"candidates\": 1, \"errors\": [], \"candidate_errors\": []}",
+        "error": false
+      },
+      {
+        "step": 10,
+        "phase": "product",
+        "by": "model",
+        "tool": "search_products",
+        "arguments": {
+          "bucket": "pivotal",
+          "case_id": "US5443036A"
+        },
+        "result": "{\"success\": true, \"bucket\": \"pivotal\", \"found_with\": [\"Laser Pointer Toy: grounded search with gemini-2.5-flash\", \"Cat Exercise Mat: grounded search with gemini-2.5-flash\", \"Cat Laser Pointer: grounded search with gemini-2.5-flash\", \"Cat Agility Equipment: grounded search with gemini-2.5-flash\", \"Cat Play Tunnel: grounded search with gemini-2.5-flash\"], \"links_checked\": 19, \"not_a_product_page\": 11, \"products\": [{\"id\": \"PETSAFE-COM-A3A231EF\", \"name\": \"Zoom Rotating Laser Cat Toy\", \"url\": \"https://www.petsafe.com/product/zoom-rotating-laser-cat-toy/\", \"features\": 6}, {\"id\": \"PETSAFE-COM-5A0DDC00\", \"name\": \"Dancing Dot Laser Cat Toy\", \"url\": \"https://www.petsafe.com/product/dancing-dot-laser-cat-toy/\", \"features\": 14}, {\"id\": \"PREMIERPET-COM-36EBE789\", \"name\": \"Zip Automatic Laser Cat Toy\", \"url\": \"https://www.premierpet.com/zip-automatic-laser-cat-toy\", \"features\": 5}]}",
+        "error": false
+      },
+      {
+        "step": 11,
+        "phase": "product",
+        "by": "code",
+        "tool": "compare_products",
+        "arguments": {
+          "bucket": "pivotal",
+          "product_ids": [
+            "PETSAFE-COM-A3A231EF",
+            "PETSAFE-COM-5A0DDC00",
+            "PREMIERPET-COM-36EBE789"
+          ],
+          "case_id": "US5443036A"
+        },
+        "result": "{\"success\": true, \"bucket\": \"pivotal\", \"model\": \"llama3.2-3b\", \"results\": [{\"id\": \"PETSAFE-COM-A3A231EF\", \"matches\": 1, \"best_score\": 0.8}, {\"id\": \"PETSAFE-COM-5A0DDC00\", \"matches\": 3, \"best_score\": 0.9}, {\"id\": \"PREMIERPET-COM-36EBE789\", \"matches\": 1, \"best_score\": 0.8}], \"not_compared_yet\": [], \"unknown_ids\": []}",
+        "error": false
+      },
+      {
+        "step": 13,
+        "phase": "product",
+        "by": "code",
+        "tool": "save_bucket",
+        "arguments": {
+          "bucket": "pivotal",
+          "case_id": "US5443036A",
+          "category": "product"
+        },
+        "result": "{\"success\": true, \"category\": \"product\", \"bucket\": \"pivotal\", \"saved\": 3, \"without_matches\": 0, \"candidates\": 3, \"errors\": [], \"candidate_errors\": []}",
+        "error": false
+      },
+      {
+        "step": 15,
+        "phase": "product",
+        "by": "code",
+        "tool": "save_infringements",
+        "arguments": {
+          "case_id": "US5443036A",
+          "category": "product"
+        },
+        "result": "{\"success\": true, \"category\": \"product\", \"saved\": 5, \"without_matches\": 0, \"saved_per_bucket\": {\"asserted\": 1, \"independent\": 1, \"pivotal\": 3}, \"failed_buckets\": {}, \"warnings\": [], \"score_refresh\": \"ok\", \"match_labels\": {\"verify_paraphrased\": 1, \"strong\": 6}, \"candidate_errors\": [], \"models\": {\"claim_extraction\": {\"model\": \"llama3.2-3b\", \"provider\": \"ollama\", \"degraded\": false, \"answered_by\": {\"llama3.2-3b\": 6}, \"fallbacks_to_cloud\": 0, \"last_fallback_reason\": \"\"}, \"web_search\": {\"model\": \"gemini-2.5-flash\", \"provider\": \"gemini\", \"degraded\": false}, \"claim_comparison\": {\"model\": \"llama3.2-3b\", \"provider\": \"ollama\", \"degraded\": false, \"answered_by\": {\"llama3.2-3b\": 5}, \"fallbacks_to_cloud\": 0, \"last_fallback_reason\": \"\"}}}",
+        "error": false
+      }
+    ],
+    "time_taken": "0h 3m 37.66s",
+    "status": "SUCCESS"
+  },
+  "patent": {
+    "case_id": "US5443036A",
+    "category": "patent",
+    "orchestrator_model": "llama3.2-3b",
+    "summary": "The patent US5443036A, titled \"Method of exercising a cat\", was analyzed. The asserted bucket had 1 candidate with a match score of 0.9, while the independent bucket failed to search due to server errors. The pivotal bucket also failed to search. No matches were found for the pivotal bucket. The system was unable to find any relevant patents for the given keywords.",
+    "step_cap_reached": false,
+    "calls_made_by_code": 6,
+    "saved": {
+      "success": true,
+      "category": "patent",
+      "saved": 1,
+      "without_matches": 1,
+      "saved_per_bucket": {
+        "asserted": 1
+      },
+      "failed_buckets": {
+        "independent": "PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=laser+exercise+cat; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%",
+        "pivotal": "PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=laser+exercise+cat; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%"
+      },
+      "warnings": [
+        "asserted: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=laser+exercise+cat",
+        "asserted: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=aerobic+beam+pattern",
+        "asserted: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=chase+invisible+light+unrestrained",
+        "asserted: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=fascination",
+        "asserted: 1 of 3 candidates could not be compared"
+      ],
+      "score_refresh": "ok",
+      "match_labels": {
+        "verify_paraphrased": 4
+      },
+      "candidate_errors": [
+        "US11397997B2: LLMJsonError: ProductSimilarityClaimList: no valid reply after 3 attempts (For claim item 1: Justification is required)"
+      ],
+      "models": {
+        "claim_comparison": {
+          "model": "llama3.2-3b",
+          "provider": "ollama",
+          "degraded": false,
+          "answered_by": {
+            "llama3.2-3b": 6
+          },
+          "fallbacks_to_cloud": 0,
+          "last_fallback_reason": ""
+        }
+      }
+    },
+    "models": {
+      "claim_comparison": {
+        "model": "llama3.2-3b",
+        "provider": "ollama",
+        "degraded": false,
+        "answered_by": {
+          "llama3.2-3b": 6
+        },
+        "fallbacks_to_cloud": 0,
+        "last_fallback_reason": ""
+      }
+    },
+    "warning": "Incomplete analysis: independent: PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=laser+exercise+cat; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%; pivotal: PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=laser+exercise+cat; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%; asserted: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=laser+exercise+cat; asserted: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=aerobic+beam+pattern; asserted: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=chase+invisible+light+unrestrained; asserted: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=fascination; asserted: 1 of 3 candidates could not be compared",
+    "prepared": {
+      "success": true,
+      "case_id": "US5443036A",
+      "category": "patent",
+      "title": "Method of exercising a cat",
+      "keywords": [
+        "Laser",
+        "Exercise",
+        "Cat",
+        "Aerobic",
+        "Beam",
+        "Pattern",
+        "Chase",
+        "Invisible Light",
+        "Unrestrained",
+        "Fascination"
+      ],
+      "owners": [
+        "Individual",
+        "Kevin T. Amiss",
+        "Martin H. Abbott"
+      ],
+      "country": "US",
+      "claims_total": 4,
+      "claims_per_bucket": {
+        "asserted": 2,
+        "independent": 1,
+        "core": 0,
+        "pivotal": 1
+      },
+      "buckets_to_analyse": [
+        "asserted",
+        "independent",
+        "pivotal"
+      ],
+      "search_type": "bucketed",
+      "labelled_by": "llm llama3.2-3b"
+    },
+    "buckets": [
+      "asserted",
+      "independent",
+      "pivotal"
+    ],
+    "buckets_saved": {
+      "asserted": {
+        "success": true,
+        "category": "patent",
+        "bucket": "asserted",
+        "saved": 1,
+        "without_matches": 1,
+        "candidates": 3,
+        "errors": [],
+        "candidate_errors": [
+          "US11397997B2: LLMJsonError: ProductSimilarityClaimList: no valid reply after 3 attempts (For claim item 1: Justification is required)"
+        ]
+      },
+      "independent": {
+        "success": true,
+        "category": "patent",
+        "bucket": "independent",
+        "skipped": true,
+        "reason": "PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=laser+exercise+cat; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%"
+      },
+      "pivotal": {
+        "success": true,
+        "category": "patent",
+        "bucket": "pivotal",
+        "skipped": true,
+        "reason": "PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=laser+exercise+cat; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%"
+      }
+    },
+    "trace": [
+      {
+        "step": 1,
+        "phase": "patent",
+        "by": "model",
+        "tool": "prepare_case_for_analysis",
+        "arguments": {
+          "case_id": "US5443036A"
+        },
+        "result": "{\"success\": true, \"case_id\": \"US5443036A\", \"category\": \"patent\", \"title\": \"Method of exercising a cat\", \"keywords\": [\"Laser\", \"Exercise\", \"Cat\", \"Aerobic\", \"Beam\", \"Pattern\", \"Chase\", \"Invisible Light\", \"Unrestrained\", \"Fascination\"], \"owners\": [\"Individual\", \"Kevin T. Amiss\", \"Martin H. Abbott\"], \"country\": \"US\", \"claims_total\": 4, \"claims_per_bucket\": {\"asserted\": 2, \"independent\": 1, \"core\": 0, \"pivotal\": 1}, \"buckets_to_analyse\": [\"asserted\", \"independent\", \"pivotal\"], \"search_type\": \"bucketed\", \"labelled_by\": \"llm llama3.2-3b\"}",
+        "error": false
+      },
+      {
+        "step": 2,
+        "phase": "patent",
+        "by": "code",
+        "tool": "search_similar_patents",
+        "arguments": {
+          "bucket": "asserted",
+          "case_id": "US5443036A"
+        },
+        "result": "{\"success\": true, \"bucket\": \"asserted\", \"searches_used\": 1, \"searches_left\": 1, \"keywords_used\": [\"laser\", \"exercise\", \"cat\", \"aerobic\", \"beam\", \"pattern\", \"chase\", \"invisible light\", \"unrestrained\", \"fascination\"], \"stats\": {\"queries\": 4, \"hits\": 80, \"skipped_known\": 5, \"skipped_duplicate\": 9, \"no_claims\": 0, \"source_errors\": [\"Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=laser+exercise+cat\", \"Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=aerobic+beam+pattern\", \"Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=chase+invisible+light+unrestrained\", \"Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=fascination\"]}, \"new_candidates\": 3, \"candidates_in_bucket\": 3, \"candidates\": [{\"id\": \"US11397997B2\", \"title\": \"Device for implementing body fluid analysis and social networking event planning\", \"claims\": 20, \"abstract\": \"Event planning using social networking enables an efficient implementation of planning an event, as well as minimizing network traffic and optimizing other technological aspects of life. Additional in\"}, {\"id\": \"US11030708B2\", \"title\": \"Method of and device for implementing contagious illness analysis and tracking\", \"claims\": 20, \"abstract\": \"A device is able to be used to detect an illness and/or symptoms of the illness in a user by utilizing a body fluid detector and/or other devices. The device is also able to determine when additional \"}, {\"id\": \"US8328368B2\", \"title\": \"Projection system\", \"claims\": 64, \"abstract\": \"Miniature projection devices will enable the use of common household objects as the projection screen for still and moving images. This application describes a set of techniqu",
+        "error": false
+      },
+      {
+        "step": 3,
+        "phase": "patent",
+        "by": "model",
+        "tool": "compare_candidates",
+        "arguments": {
+          "bucket": "asserted",
+          "candidates": "['US11397997B2', 'US11030708B2', 'US8328368B2']",
+          "case_id": "US5443036A"
+        },
+        "result": "ERROR: RuntimeError: MCP tool returned an error: meta=None content=[TextContent(type='text', text=\"Error executing tool compare_candidates: 1 validation error for compare_candidatesArguments\\ncandidate_ids\\n  Field required [type=missing, input_value={'bucket': 'asserted', 'c...'case_id': 'US5443036A'}, input_type=dict]\\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\", annotations=None, meta=None)] structuredContent=None isError=True",
+        "error": true
+      },
+      {
+        "step": 4,
+        "phase": "patent",
+        "by": "code",
+        "tool": "compare_candidates",
+        "arguments": {
+          "bucket": "asserted",
+          "candidate_ids": [
+            "US11397997B2",
+            "US11030708B2",
+            "US8328368B2"
+          ],
+          "case_id": "US5443036A"
+        },
+        "result": "{\"success\": true, \"bucket\": \"asserted\", \"model\": \"llama3.2-3b\", \"results\": [{\"id\": \"US11397997B2\", \"error\": \"LLMJsonError: ProductSimilarityClaimList: no valid reply after 3 attempts (For claim item 1: Justification is required)\"}, {\"id\": \"US11030708B2\", \"matches\": 8, \"best_score\": 0.9}, {\"id\": \"US8328368B2\", \"matches\": 0, \"best_score\": 0.0}], \"not_compared_yet\": [], \"unknown_ids\": []}",
+        "error": false
+      },
+      {
+        "step": 6,
+        "phase": "patent",
+        "by": "code",
+        "tool": "save_bucket",
+        "arguments": {
+          "bucket": "asserted",
+          "case_id": "US5443036A",
+          "category": "patent"
+        },
+        "result": "{\"success\": true, \"category\": \"patent\", \"bucket\": \"asserted\", \"saved\": 1, \"without_matches\": 1, \"candidates\": 3, \"errors\": [], \"candidate_errors\": [\"US11397997B2: LLMJsonError: ProductSimilarityClaimList: no valid reply after 3 attempts (For claim item 1: Justification is required)\"]}",
+        "error": false
+      },
+      {
+        "step": 6,
+        "phase": "patent",
+        "by": "model",
+        "tool": "search_similar_patents",
+        "arguments": {
+          "bucket": "independent",
+          "case_id": "US5443036A"
+        },
+        "result": "{\"success\": false, \"error\": \"PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=laser+exercise+cat; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28laser%29%2B%28exercise%29%2B%28cat%29%26num%3D20%26coun; Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=aerobic+beam+pattern; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28aerobic%29%2B%28beam%29%2B%28pattern%29%26num%3D20%26co; Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=chase+invisible+light+unrestrained; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28chase%29%2B%28invisible%2520light%29%2B%28unrestrained%; Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=fascination; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28fascination%29%26num%3D20%26country%3DUS&exp=\"}",
+        "error": true
+      },
+      {
+        "step": 7,
+        "phase": "patent",
+        "by": "code",
+        "tool": "search_similar_patents",
+        "arguments": {
+          "bucket": "independent",
+          "case_id": "US5443036A"
+        },
+        "result": "{\"success\": false, \"error\": \"PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=laser+exercise+cat; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28laser%29%2B%28exercise%29%2B%28cat%29%26num%3D20%26coun; Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=aerobic+beam+pattern; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28aerobic%29%2B%28beam%29%2B%28pattern%29%26num%3D20%26co; Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=chase+invisible+light+unrestrained; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28chase%29%2B%28invisible%2520light%29%2B%28unrestrained%; Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=fascination; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28fascination%29%26num%3D20%26country%3DUS&exp=\"}",
+        "error": true
+      },
+      {
+        "step": 8,
+        "phase": "patent",
+        "by": "model",
+        "tool": "compare_candidates",
+        "arguments": {
+          "bucket": "independent",
+          "candidates": [],
+          "case_id": "US5443036A"
+        },
+        "result": "ERROR: RuntimeError: MCP tool returned an error: meta=None content=[TextContent(type='text', text=\"Error executing tool compare_candidates: 1 validation error for compare_candidatesArguments\\ncandidate_ids\\n  Field required [type=missing, input_value={'bucket': 'independent',...'case_id': 'US5443036A'}, input_type=dict]\\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\", annotations=None, meta=None)] structuredContent=None isError=True",
+        "error": true
+      },
+      {
+        "step": 10,
+        "phase": "patent",
+        "by": "code",
+        "tool": "skip_bucket",
+        "arguments": {
+          "bucket": "independent",
+          "reason": "PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=laser+exercise+cat; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%",
+          "case_id": "US5443036A",
+          "category": "patent"
+        },
+        "result": "{\"success\": true, \"category\": \"patent\", \"bucket\": \"independent\", \"skipped\": true, \"reason\": \"PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=laser+exercise+cat; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%\"}",
+        "error": false
+      },
+      {
+        "step": 11,
+        "phase": "patent",
+        "by": "model",
+        "tool": "search_similar_patents",
+        "arguments": {
+          "bucket": "pivotal",
+          "case_id": "US5443036A",
+          "extra_keywords": [
+            "laser",
+            "exercise",
+            "cat",
+            "aerobic",
+            "beam",
+            "pattern",
+            "chase",
+            "invisible light",
+            "unrestrained",
+            "fascination"
+          ]
+        },
+        "result": "{\"success\": false, \"error\": \"PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=laser+exercise+cat; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28laser%29%2B%28exercise%29%2B%28cat%29%26num%3D20%26coun; Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=aerobic+beam+pattern; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28aerobic%29%2B%28beam%29%2B%28pattern%29%26num%3D20%26co; Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=chase+invisible+light+unrestrained; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28chase%29%2B%28invisible%2520light%29%2B%28unrestrained%; Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=fascination; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28fascination%29%26num%3D20%26country%3DUS&exp=\"}",
+        "error": true
+      },
+      {
+        "step": 12,
+        "phase": "patent",
+        "by": "code",
+        "tool": "search_similar_patents",
+        "arguments": {
+          "bucket": "pivotal",
+          "case_id": "US5443036A"
+        },
+        "result": "{\"success\": false, \"error\": \"PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=laser+exercise+cat; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28laser%29%2B%28exercise%29%2B%28cat%29%26num%3D20%26coun; Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=aerobic+beam+pattern; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28aerobic%29%2B%28beam%29%2B%28pattern%29%26num%3D20%26co; Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=chase+invisible+light+unrestrained; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28chase%29%2B%28invisible%2520light%29%2B%28unrestrained%; Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=fascination; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%28fascination%29%26num%3D20%26country%3DUS&exp=\"}",
+        "error": true
+      },
+      {
+        "step": 14,
+        "phase": "patent",
+        "by": "code",
+        "tool": "skip_bucket",
+        "arguments": {
+          "bucket": "pivotal",
+          "reason": "PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=laser+exercise+cat; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%",
+          "case_id": "US5443036A",
+          "category": "patent"
+        },
+        "result": "{\"success\": true, \"category\": \"patent\", \"bucket\": \"pivotal\", \"skipped\": true, \"reason\": \"PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=laser+exercise+cat; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%\"}",
+        "error": false
+      },
+      {
+        "step": 15,
+        "phase": "patent",
+        "by": "model",
+        "tool": "prepare_case_for_analysis",
+        "arguments": {
+          "case_id": "US5443036A"
+        },
+        "result": "{\"success\": true, \"case_id\": \"US5443036A\", \"category\": \"patent\", \"title\": \"Method of exercising a cat\", \"keywords\": [\"Laser\", \"Exercise\", \"Cat\", \"Aerobic\", \"Beam\", \"Pattern\", \"Chase\", \"Invisible Light\", \"Unrestrained\", \"Fascination\"], \"owners\": [\"Individual\", \"Kevin T. Amiss\", \"Martin H. Abbott\"], \"country\": \"US\", \"claims_total\": 4, \"claims_per_bucket\": {\"asserted\": 2, \"independent\": 1, \"core\": 0, \"pivotal\": 1}, \"buckets_to_analyse\": [\"asserted\", \"independent\", \"pivotal\"], \"search_type\": \"bucketed\", \"labelled_by\": \"llm llama3.2-3b\"}",
+        "error": false
+      },
+      {
+        "step": 17,
+        "phase": "patent",
+        "by": "code",
+        "tool": "save_infringements",
+        "arguments": {
+          "case_id": "US5443036A",
+          "category": "patent"
+        },
+        "result": "{\"success\": true, \"category\": \"patent\", \"saved\": 1, \"without_matches\": 1, \"saved_per_bucket\": {\"asserted\": 1}, \"failed_buckets\": {\"independent\": \"PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=laser+exercise+cat; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%\", \"pivotal\": \"PatentSearchFailed: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=laser+exercise+cat; Google Patents: HTTPError: 503 Server Error: Service Unavailable for url: https://patents.google.com/xhr/query?url=q%3D%\"}, \"warnings\": [\"asserted: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=laser+exercise+cat\", \"asserted: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=aerobic+beam+pattern\", \"asserted: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=chase+invisible+light+unrestrained\", \"asserted: Free Patents Online: HTTPError: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=fascination\", \"asserted: 1 of 3 candidates could not be compared\"], \"score_refresh\": \"ok\", \"match_labels\": {\"verify_paraphrased\": 4}, \"candidate_errors\": [\"US11397997B2: LLMJsonError: ProductSimilarityClaimList: no valid reply after 3 attempts (For claim item 1: Justification is required)\"], \"models\": {\"claim_comparison\": {\"model\": \"llama3.2-3b\", \"provider\": \"ollama\", \"degraded\": false, \"answered_by\": {\"llama3.2-3b\": 6}, \"fallbacks_to_cloud\": 0, \"last_fallback_reason\": \"\"}}}",
+        "error": false
+      }
+    ],
+    "time_taken": "0h 3m 48.73s",
+    "status": "SUCCESS"
+  },
+  "status": "SUCCESS",
+  "feature_matrix": {
+    "status": "completed",
+    "error": "",
+    "pairs": 7,
+    "reused": 2,
+    "failed": 0,
+    "rows": 18
+  }
+}

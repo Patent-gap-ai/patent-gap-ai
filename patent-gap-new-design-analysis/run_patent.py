@@ -3,7 +3,7 @@ Fetches one patent through the real flow (agent -> Mongo -> Chroma), then search
 import controller as c
 from memory import chromaDb
 
-PATENT = "US9710058B2"      # change this to fetch a different patent
+PATENT = "US8596167B2"      # change this to fetch a different patent
 USER = "user1"
 
 c.fetch_patent_by_id(None, PATENT, USER)          # same function the web route runs in its thread

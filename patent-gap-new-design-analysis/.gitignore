@@ -1,0 +1,22 @@
+# Secrets: API keys and database passwords. Never commit.
+.env
+.env.*
+!.env.example
+
+# Python virtual environment and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local data made while the app runs
+vector_store/
+backups/
+data.json.lock
+output/*_similarity.json
+
+# Editors and macOS
+.DS_Store
+.vscode/
+.idea/

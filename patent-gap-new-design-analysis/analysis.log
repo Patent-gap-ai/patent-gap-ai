@@ -1,0 +1,572 @@
+analysis of US6080436A started: True 
+Initializing model: llama3.2-3b
+[  0.0 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:35:54] INFO     Processing request of type            server.py:733
+                             ListToolsRequest                                   
+[12/21/26 16:35:55] INFO     Processing request of type            server.py:733
+                             ListToolsRequest                                   
+[12/21/26 16:36:03] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+Loaded llama3.2-3b (llama3.2:3b) in GPU mode
+[  0.3 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:36:07] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[similarity] US6080436A patent  [patent] step 1: model called prepare_case_for_analysis
+[12/21/26 16:36:10] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+Free Patents Online Search Url : https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=bread+refreshing+heating+element+temperature+control
+[patent-search] Free Patents Online search failed: 403 Client Error: Forbidden for url: https://www.freepatentsonline.com/result.html?sort=relevance&query_txt=bread+refreshing+heating+element+temperature+control
+Initializing model: llama3.2-3b
+[12/21/26 16:36:13] INFO     HTTP Request: GET                   _client.py:1025
+                             http://localhost:11434/api/tags                    
+                             "HTTP/1.1 200 OK"                                  
+[12/21/26 16:36:15] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/generate                
+                             "HTTP/1.1 200 OK"                                  
+Loaded llama3.2-3b (llama3.2:3b) in GPU mode
+[  0.6 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[similarity] US6080436A patent  [patent] step 2: code called search_similar_patents (asserted)
+[12/21/26 16:36:31] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/chat                    
+                             "HTTP/1.1 200 OK"                                  
+[similarity] US6080436A product  [product] step 1: model called prepare_case_for_analysis
+[  0.8 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:36:38] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[similarity] US6080436A patent  [patent] step 3: model called compare_candidates (asserted)
+[12/21/26 16:36:43] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/21/26 16:36:45] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[similarity] US6080436A patent  [patent] step 4: model called compare_candidates (independent)
+Initializing model: gemini-2.5-flash
+[12/21/26 16:36:45] INFO     AFC is enabled with max remote       models.py:6185
+                             calls: 10.                                         
+[12/21/26 16:36:47] INFO     HTTP Request: POST                  _client.py:1085
+                             https://generativelanguage.googleap                
+                             is.com/v1/models/gemini-2.5-flash:g                
+                             enerateContent "HTTP/1.1 200 OK"                   
+                    INFO     AFC is enabled with max remote       models.py:6185
+                             calls: 10.                                         
+[12/21/26 16:36:48] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[similarity] US6080436A patent  [patent] step 5: model called search_similar_patents (independent)
+[12/21/26 16:36:49] INFO     HTTP Request: POST                  _client.py:1085
+                             https://generativelanguage.googleap                
+                             is.com/v1/models/gemini-2.5-flash:g                
+                             enerateContent "HTTP/1.1 200 OK"                   
+[12/21/26 16:36:51] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[similarity] US6080436A patent  [patent] step 6: model called compare_candidates (independent)
+[  1.1 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:37:01] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/chat                    
+                             "HTTP/1.1 200 OK"                                  
+[12/21/26 16:37:03] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/21/26 16:37:04] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[similarity] US6080436A patent  [patent] step 7: model called search_similar_patents (core)
+[  1.3 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:37:13] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/chat                    
+                             "HTTP/1.1 200 OK"                                  
+[12/21/26 16:37:15] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[similarity] US6080436A patent  [patent] step 8: model called compare_candidates (core)
+[  1.6 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:37:28] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/chat                    
+                             "HTTP/1.1 200 OK"                                  
+[similarity] US6080436A product  [product] step 2: code called search_products (asserted)
+[12/21/26 16:37:31] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[similarity] US6080436A patent  [patent] step 9: model called search_similar_patents (core)
+[12/21/26 16:37:34] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[similarity] US6080436A product  [product] step 3: model called compare_products (asserted)
+[12/21/26 16:37:36] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[similarity] US6080436A patent  [patent] step 10: model called compare_candidates (core)
+[  1.9 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:37:41] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/21/26 16:37:42] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/21/26 16:37:43] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[similarity] US6080436A patent  [patent] step 11: model called search_similar_patents (pivotal)
+[  2.1 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[  2.4 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:38:13] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/chat                    
+                             "HTTP/1.1 200 OK"                                  
+[12/21/26 16:38:15] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[similarity] US6080436A patent  [patent] step 12: model called compare_candidates (pivotal)
+[12/21/26 16:38:20] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/chat                    
+                             "HTTP/1.1 200 OK"                                  
+[  2.6 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:38:34] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+Initializing model: llama3.2-3b
+[12/21/26 16:38:36] INFO     HTTP Request: GET                   _client.py:1025
+                             http://localhost:11434/api/tags                    
+                             "HTTP/1.1 200 OK"                                  
+[  2.9 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[  3.2 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[  3.4 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:39:25] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/chat                    
+                             "HTTP/1.1 200 OK"                                  
+[12/21/26 16:39:28] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/generate                
+                             "HTTP/1.1 200 OK"                                  
+Loaded llama3.2-3b (llama3.2:3b) in GPU mode
+                    INFO     HTTP Request: GET                   _client.py:1025
+                             http://localhost:11434/api/tags                    
+                             "HTTP/1.1 200 OK"                                  
+LOG: embedding scores on (nomic-embed-text)
+[  3.7 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:39:31] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/embed                   
+                             "HTTP/1.1 200 OK"                                  
+[12/21/26 16:39:33] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/embed                   
+                             "HTTP/1.1 200 OK"                                  
+[  3.9 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[  4.2 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[  4.4 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[  4.7 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:40:35] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/chat                    
+                             "HTTP/1.1 200 OK"                                  
+[  5.0 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[  5.2 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[  5.5 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[  5.7 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[  6.0 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:41:58] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/chat                    
+                             "HTTP/1.1 200 OK"                                  
+[  6.3 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[  6.5 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[  6.8 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[  7.0 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:42:52] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/chat                    
+                             "HTTP/1.1 200 OK"                                  
+[similarity] US6080436A product  [product] step 4: code called compare_products (asserted)
+[  7.3 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:43:11] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/chat                    
+                             "HTTP/1.1 200 OK"                                  
+[12/21/26 16:43:12] INFO     HTTP Request: GET                   _client.py:1025
+                             http://localhost:11434/api/tags                    
+                             "HTTP/1.1 200 OK"                                  
+[12/21/26 16:43:14] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/embed                   
+                             "HTTP/1.1 200 OK"                                  
+[  7.5 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:43:20] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[similarity] US6080436A product  [product] step 6: code called save_bucket (asserted)
+[12/21/26 16:43:22] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/21/26 16:43:23] INFO     AFC is enabled with max remote       models.py:6185
+                             calls: 10.                                         
+[12/21/26 16:43:25] INFO     HTTP Request: POST                  _client.py:1085
+                             https://generativelanguage.googleap                
+                             is.com/v1/models/gemini-2.5-flash:g                
+                             enerateContent "HTTP/1.1 200 OK"                   
+[  7.8 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[  8.0 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[  8.3 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[  8.6 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[  8.8 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[  9.1 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[  9.3 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[  9.6 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[  9.8 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[ 10.1 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[ 10.4 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[ 10.6 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[ 10.9 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[ 11.1 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:47:10] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/chat                    
+                             "HTTP/1.1 200 OK"                                  
+[ 11.4 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:47:19] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/chat                    
+                             "HTTP/1.1 200 OK"                                  
+                    INFO     AFC is enabled with max remote       models.py:6185
+                             calls: 10.                                         
+[12/21/26 16:47:21] INFO     HTTP Request: POST                  _client.py:1085
+                             https://generativelanguage.googleap                
+                             is.com/v1/models/gemini-2.5-flash:g                
+                             enerateContent "HTTP/1.1 200 OK"                   
+[ 11.6 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[ 11.9 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[ 12.2 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[ 12.4 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:48:19] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/chat                    
+                             "HTTP/1.1 200 OK"                                  
+[ 12.7 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:48:30] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/chat                    
+                             "HTTP/1.1 200 OK"                                  
+[12/21/26 16:48:31] INFO     AFC is enabled with max remote       models.py:6185
+                             calls: 10.                                         
+[12/21/26 16:48:34] INFO     HTTP Request: POST                  _client.py:1085
+                             https://generativelanguage.googleap                
+                             is.com/v1/models/gemini-2.5-flash:g                
+                             enerateContent "HTTP/1.1 200 OK"                   
+[ 12.9 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[ 13.2 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[ 13.4 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[ 13.7 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:49:35] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/chat                    
+                             "HTTP/1.1 200 OK"                                  
+[12/21/26 16:49:36] INFO     HTTP Request: GET                   _client.py:1025
+                             http://localhost:11434/api/tags                    
+                             "HTTP/1.1 200 OK"                                  
+[12/21/26 16:49:40] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/embed                   
+                             "HTTP/1.1 200 OK"                                  
+[ 13.9 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:49:46] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/chat                    
+                             "HTTP/1.1 200 OK"                                  
+[similarity] US6080436A product  [product] step 6: model called search_products (independent)
+[ 14.2 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[ 14.5 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[ 14.7 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:50:38] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/chat                    
+                             "HTTP/1.1 200 OK"                                  
+[similarity] US6080436A patent  [patent] step 13: code called compare_candidates (asserted)
+[12/21/26 16:50:44] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[ 15.0 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:50:59] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[ 15.2 min] status=running | Started
+            patent:  asserted=Started, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[similarity] US6080436A patent  [patent] step 15: code called save_bucket (asserted)
+[12/21/26 16:51:02] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[similarity] US6080436A patent  [patent] step 15: model called compare_candidates (independent)
+[ 15.5 min] status=running | Started
+            patent:  asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:51:31] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/chat                    
+                             "HTTP/1.1 200 OK"                                  
+[ 15.7 min] status=running | Started
+            patent:  asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:51:36] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/21/26 16:51:42] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/chat                    
+                             "HTTP/1.1 200 OK"                                  
+[similarity] US6080436A patent  [patent] step 16: model called search_similar_patents (independent)
+[ 16.0 min] status=running | Started
+            patent:  asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[ 16.3 min] status=running | Started
+            patent:  asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:52:06] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/chat                    
+                             "HTTP/1.1 200 OK"                                  
+[12/21/26 16:52:13] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[similarity] US6080436A patent  [patent] step 17: model called compare_candidates (independent)
+[ 16.5 min] status=running | Started
+            patent:  asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:52:20] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/chat                    
+                             "HTTP/1.1 200 OK"                                  
+[similarity] US6080436A product  [product] step 7: model called compare_products (independent)
+[12/21/26 16:52:24] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[similarity] US6080436A patent  [patent] step 18: model called search_similar_patents (core)
+[12/21/26 16:52:27] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/21/26 16:52:29] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[similarity] US6080436A patent  [patent] step 19: model called compare_candidates (core)
+[similarity] US6080436A product  [product] step 9: code called save_bucket (independent)
+[12/21/26 16:52:29] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/21/26 16:52:30] INFO     AFC is enabled with max remote       models.py:6185
+                             calls: 10.                                         
+[12/21/26 16:52:32] INFO     HTTP Request: POST                  _client.py:1085
+                             https://generativelanguage.googleap                
+                             is.com/v1/models/gemini-2.5-flash:g                
+                             enerateContent "HTTP/1.1 200 OK"                   
+                    INFO     AFC is enabled with max remote       models.py:6185
+                             calls: 10.                                         
+[12/21/26 16:52:32] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[similarity] US6080436A patent  [patent] step 20: model called search_similar_patents (core)
+[12/21/26 16:52:33] INFO     HTTP Request: POST                  _client.py:1085
+                             https://generativelanguage.googleap                
+                             is.com/v1/models/gemini-2.5-flash:g                
+                             enerateContent "HTTP/1.1 200 OK"                   
+[12/21/26 16:52:34] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[similarity] US6080436A patent  [patent] step 21: model called compare_candidates (pivotal)
+[ 16.8 min] status=running | Started
+            patent:  asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Completed, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:52:50] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/chat                    
+                             "HTTP/1.1 200 OK"                                  
+[ 17.0 min] status=running | Started
+            patent:  asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Completed, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:52:51] INFO     AFC is enabled with max remote       models.py:6185
+                             calls: 10.                                         
+[12/21/26 16:52:52] INFO     HTTP Request: POST                  _client.py:1085
+                             https://generativelanguage.googleap                
+                             is.com/v1/models/gemini-2.5-flash:g                
+                             enerateContent "HTTP/1.1 200 OK"                   
+[12/21/26 16:52:53] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[similarity] US6080436A patent  [patent] step 22: model called search_similar_patents (pivotal)
+[12/21/26 16:52:53] INFO     AFC is enabled with max remote       models.py:6185
+                             calls: 10.                                         
+[12/21/26 16:52:55] INFO     HTTP Request: POST                  _client.py:1085
+                             https://generativelanguage.googleap                
+                             is.com/v1/models/gemini-2.5-flash:g                
+                             enerateContent "HTTP/1.1 200 OK"                   
+[12/21/26 16:52:56] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/21/26 16:52:57] INFO     HTTP Request: GET                   _client.py:1025
+                             http://localhost:11434/api/tags                    
+                             "HTTP/1.1 200 OK"                                  
+[12/21/26 16:53:00] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/embed                   
+                             "HTTP/1.1 200 OK"                                  
+[ 17.3 min] status=running | Started
+            patent:  asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Completed, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:53:08] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/chat                    
+                             "HTTP/1.1 200 OK"                                  
+                    INFO     AFC is enabled with max remote       models.py:6185
+                             calls: 10.                                         
+[12/21/26 16:53:10] INFO     HTTP Request: POST                  _client.py:1085
+                             https://generativelanguage.googleap                
+                             is.com/v1/models/gemini-2.5-flash:g                
+                             enerateContent "HTTP/1.1 200 OK"                   
+[ 17.6 min] status=running | Started
+            patent:  asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Completed, core=Started, pivotal=Error: No pivotal claims provided
+[ 17.8 min] status=running | Started
+            patent:  asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Completed, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:53:39] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/chat                    
+                             "HTTP/1.1 200 OK"                                  
+[12/21/26 16:53:53] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/embed                   
+                             "HTTP/1.1 200 OK"                                  
+[ 18.1 min] status=running | Started
+            patent:  asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Completed, core=Started, pivotal=Error: No pivotal claims provided
+[12/21/26 16:54:10] INFO     HTTP Request: POST                  _client.py:1025
+                             http://localhost:11434/api/chat                    
+                             "HTTP/1.1 200 OK"                                  
+[ 18.4 min] status=running | Started
+            patent:  asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Completed, core=Started, pivotal=Error: No pivotal claims provided
+[similarity] US6080436A product  [product] step 9: model called search_products (core)
+[ 18.6 min] status=running | Started
+            patent:  asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Completed, core=Started, pivotal=Error: No pivotal claims provided
+[ 18.9 min] status=running | Started
+            patent:  asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Completed, core=Started, pivotal=Error: No pivotal claims provided
+[ 19.2 min] status=running | Started
+            patent:  asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Completed, core=Started, pivotal=Error: No pivotal claims provided
+[ 19.4 min] status=running | Started
+            patent:  asserted=Completed, independent=Started, core=Started, pivotal=Error: No pivotal claims provided
+            product: asserted=Completed, independent=Completed, core=Started, pivotal=Error: No pivotal claims provided
