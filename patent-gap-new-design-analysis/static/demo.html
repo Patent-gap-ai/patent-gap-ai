@@ -135,10 +135,40 @@
   .phasehead span { color: var(--muted); font-size: 13px; }
 
   /* feature matrix */
-  .fm { border-bottom: 1px solid var(--line-soft); }
-  .fm table { min-width: 560px; table-layout: fixed; } .fm th a { color: inherit; }
-  .fm th:first-child { width: 30%; } .fm th { vertical-align: bottom; overflow-wrap: anywhere; }
-  .fm .pill.yes { background: var(--green-bg); color: var(--green); } .fm .pill.no { background: var(--grey-bg); color: var(--muted); }
+  .fm { overflow-x: auto; padding: 20px 24px 8px; }
+  .fm table { min-width: 100%; width: max-content; border-collapse: separate; border-spacing: 0; border: 1px solid var(--line-soft); border-radius: 10px; overflow: hidden; }
+  .fm thead tr { background: #1B2C5A; color: #fff; font-size: 13.5px; }
+  .fm th, .fm td { padding: 12px 14px; border-bottom: 1px solid var(--line-soft); }
+  .fm th:first-child, .fm td:first-child { padding-left: 14px; } .fm th:last-child, .fm td:last-child { padding-right: 14px; }
+  .fm th.prod { width: 150px; min-width: 150px; max-width: 150px; text-align: center; }
+  .fm th.prod button { all: unset; cursor: pointer; display: block; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fm th.prod button:hover { text-decoration: underline; } .fm th.prod button:focus-visible { outline: 2px solid #fff; }
+  .fm td.claimno { width: 64px; text-align: center; font-weight: 700; color: #1B2C5A; background: #F3F5F9; }
+  .fm td.claimtext { width: 300px; min-width: 300px; max-width: 420px; color: #3A465C; background: #F3F5F9; overflow-wrap: anywhere; }
+  .fm td.feat { min-width: 210px; max-width: 320px; overflow-wrap: anywhere; }
+  .hit { text-align: center; font-weight: 600; letter-spacing: .02em; white-space: nowrap; }
+  .hit.full { background: #DDEBE1; color: #1D5B3A; } .hit.part { background: #F6E5CC; color: #8A4B08; }
+  .hit.none { background: #F2DEDE; color: #8B1E2D; } .hit.na { color: var(--muted); font-weight: 400; }
+  .fm td.hit[data-match] { cursor: pointer; } .fm td.hit[data-match]:hover { box-shadow: inset 0 0 0 2px var(--gold); }
+
+  /* match details window */
+  .linkname { all: unset; cursor: pointer; } .linkname:hover { text-decoration: underline; } .linkname:focus-visible { outline: 2px solid var(--gold); }
+  dialog.md { width: min(1080px, 94vw); max-height: 88vh; padding: 0; border: 0; border-top: 4px solid var(--gold); border-radius: 16px; color: var(--navy); box-shadow: 0 24px 60px rgba(12,26,48,.35); }
+  dialog.md::backdrop { background: rgba(12,26,48,.5); backdrop-filter: blur(4px); }
+  .md-in { display: flex; flex-direction: column; max-height: calc(88vh - 4px); }
+  .md-head { padding: 22px 28px 18px; border-bottom: 1px solid var(--line-soft); position: relative; }
+  .md-head h2 { margin: 8px 40px 12px 0; font-family: var(--serif); font-size: 34px; line-height: 1.1; font-weight: 600; overflow-wrap: anywhere; }
+  .md-head .pill { white-space: normal; overflow-wrap: anywhere; } .md-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .md-back, .md-x { all: unset; cursor: pointer; font-weight: 600; color: var(--muted); } .md-x { position: absolute; right: 24px; top: 18px; font-size: 24px; line-height: 1; }
+  .md-back:focus-visible, .md-x:focus-visible { outline: 2px solid var(--gold); }
+  .md-body { padding: 22px 28px; background: #F3F5F9; overflow-y: auto; display: grid; gap: 16px; }
+  .md-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .md-card { background: #fff; border: 1px solid var(--line-soft); border-radius: 12px; padding: 16px 20px; overflow-wrap: anywhere; min-width: 0; }
+  .md-card small { display: block; color: var(--muted); margin-bottom: 4px; } .md-card.gold { border-left: 5px solid var(--gold); }
+  .md-card summary { cursor: pointer; font-weight: 700; } .md-card ul { list-style: none; margin: 10px 0 0; padding: 0; }
+  .md-card li { padding: 12px 0; border-top: 1px solid var(--line-soft); }
+  .md-card table { margin-top: 10px; } .md-card th, .md-card td, .md-card th:first-child, .md-card td:first-child { padding: 10px; }
+  .md-foot { display: flex; justify-content: space-between; padding: 14px 28px; border-top: 1px solid var(--line-soft); }
 
   .form { padding: 22px 24px 26px; display: grid; gap: 14px; max-width: 640px; }
   .form label { font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
@@ -278,6 +308,7 @@
     </main>
   </div>
 </div>
+<dialog class="md" id="matchDialog" aria-labelledby="mdTitle"><div class="md-in" id="mdContent"></div></dialog>
 
 <script>
 const $ = (id) => document.getElementById(id);
@@ -506,16 +537,12 @@ function renderCase(d) {
 
   // findings
   found.sort((a, b2) => (b2.best_similarity_score || 0) - (a.best_similarity_score || 0));
-  $("findRows").innerHTML = found.map((f, i) => {
-    const product = !!f.product_url, name = f.title || f.product_name || f.case_id || "Untitled", link = f.url || f.product_url || "";
-    const matches = (f.similar_claims || []).slice().sort((a, b2) => (b2.similarity_score || 0) - (a.similarity_score || 0));
-    return `<tr><td><div class="ptitle">${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(name)}</a>` : esc(name)}</div>
+  $("findRows").innerHTML = found.map((f) => {
+    const product = !!f.product_id, name = matchName(f), open = `data-match="${esc(matchId(f))}"`;
+    return `<tr><td><div class="ptitle"><button class="linkname" type="button" ${open}>${esc(name)}</button></div>
         <div class="pid">${product ? "Product" : "Patent " + esc(f.case_id || "")} · ${esc(f.source || "")}</div></td>
       <td>${typePill(f.search_bucket || "")}</td><td>${riskPill(f.match_label)}</td><td>${bar(f.best_similarity_score)}</td>
-      <td>${matches.length}</td><td style="text-align:right"><button class="review" type="button" onclick="document.getElementById('m${i}').hidden=!document.getElementById('m${i}').hidden">Review</button></td></tr>
-      <tr class="matchrow" id="m${i}" hidden><td colspan="6">${matches.map((m) => `<div class="match">
-        <span class="score">${pct(m.similarity_score)}%</span> · matches reference claim ${esc(m.ref_claim_index)} ${m.match_label ? riskPill(m.match_label) : ""}
-        <div style="margin-top:6px">${esc(m.claim)}</div>${m.justification ? `<div class="orig">${esc(m.justification)}</div>` : ""}</div>`).join("")}</td></tr>`;
+      <td>${(f.similar_claims || []).length}</td><td style="text-align:right"><button class="review" type="button" ${open}>Review</button></td></tr>`;
   }).join("") || `<tr><td colspan="6" class="empty">${d.analysis_status === "completed" ? "No candidate with matching claims was found." : "Run the analysis to see findings."}</td></tr>`;
   $("findFoot").textContent = found.length ? `Showing ${found.length} candidate${found.length === 1 ? "" : "s"}, highest overlap first. Risk comes from the match label (model score and word overlap).` : "";
 
@@ -525,40 +552,82 @@ function renderCase(d) {
   $("phasePatent").innerHTML = phase("patent", "Patents", c.patent_status_flags, c.patent_analysis_time_taken, "");
   $("phaseProduct").innerHTML = phase("product", "Products", c.product_status_flags, c.product_analysis_time_taken, c.product_analysis_error);
 }
-/* One table per claim: its features are the rows, the products checked for that claim are the columns. */
+/* ---------------- feature matrix: one table, products are the columns ---------------- */
+const matchId = (f) => String(f.product_id || f.case_id || f._id || "");
+const matchName = (f) => f.title || f.product_name || f.case_id || f.product_id || "Untitled";
+const matrixRows = (c) => (Array.isArray(c.feature_matrix) ? c.feature_matrix : []).filter((r) => r && typeof r === "object");
+const claimAt = (c, i) => { const x = (c.claims || {})[i]; return x && typeof x === "object" ? x : {}; };
+const claimNo = (c, i) => claimAt(c, i).claim_number || Number(i) + 1;
+/* 75% and up: green, 50-74%: amber, below 50% (the backend's PRESENT_FROM): red */
+function hitCell(r, id) {
+  if (!r) return '<td class="hit na" title="This claim did not match this product, so its features were not checked">Not checked</td>';
+  const p = Number(r.possible_infringement_percentage) || 0, yes = !!r.possible_infringement;
+  return `<td class="hit ${!yes ? "none" : p >= 75 ? "full" : "part"}" ${id ? `data-match="${esc(id)}"` : ""} title="${esc(r.possible_infringement_justification)}">${yes ? "✓" : "✕"} ${p}%</td>`;
+}
 let matrixShown = "";
 function renderMatrix(c) {
-  const rows = (Array.isArray(c.feature_matrix) ? c.feature_matrix : []).filter((r) => r && typeof r === "object");
-  const state = c.feature_matrix_status || "";
+  const rows = matrixRows(c), state = c.feature_matrix_status || "";
   const key = JSON.stringify([c._id, rows, state, c.feature_matrix_error]);
-  if (key === matrixShown) return;            // unchanged: keep the reasons the reader has opened
+  if (key === matrixShown) return;            // unchanged: keep the scroll position
   matrixShown = key;
   $("tbMatrix").textContent = rows.length;
-  const products = {}; (c.infringements || []).forEach((p) => { if (p && p.product_id) products[p.product_id] = p; });
-  const claims = {};
+  const names = {}; (c.infringements || []).forEach((p) => { if (p && p.product_id) names[p.product_id] = matchName(p); });
+  const products = [...new Set(rows.map((r) => r.product_id))], claims = {};
   rows.forEach((r) => {
-    const t = claims[r.ref_claim_index] = claims[r.ref_claim_index] || { products: [], features: new Map() };
-    if (!t.products.includes(r.product_id)) t.products.push(r.product_id);
-    if (!t.features.has(r.feature)) t.features.set(r.feature, {});
-    t.features.get(r.feature)[r.product_id] = r;
+    const features = claims[r.ref_claim_index] = claims[r.ref_claim_index] || new Map();
+    if (!features.has(r.feature)) features.set(r.feature, {});
+    features.get(r.feature)[r.product_id] = r;
   });
-  const head = (id) => {
-    const p = products[id] || {}, name = esc(p.product_name || id), url = String(p.product_url || "");
-    return `<th>${/^https?:/i.test(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener">${name}</a>` : name}</th>`;
-  };
-  const cell = (r) => !r ? '<td class="pid">Not checked</td>' : `<td><span class="pill ${r.possible_infringement ? "yes" : "no"}">${r.possible_infringement ? "Yes" : "No"} · ${esc(r.possible_infringement_percentage)}%</span>
-      <details class="more"><summary>Why</summary><p class="orig"><b>Product feature:</b> ${esc(r.inf_claim || "none found")}</p><p class="orig">${esc(r.possible_infringement_justification)}</p></details></td>`;
-  const failed = c.feature_matrix_error ? `<p class="empty" style="color:var(--red)">${state === "partial" ? "Some checks failed: " : "The feature matrix failed: "}${esc(c.feature_matrix_error)}</p>` : "";
-  const tables = Object.keys(claims).sort((a, b) => a - b).map((i) => {
-    const t = claims[i], claim = (c.claims || {})[i] || {};
-    return `<div class="fm"><div class="phasehead"><h3>Claim ${esc(claim.claim_number || Number(i) + 1)}</h3>${typePill(claim.claim_type)}</div>
-      <div style="overflow-x:auto"><table><thead><tr><th>Claim feature</th>${t.products.map(head).join("")}</tr></thead>
-      <tbody>${[...t.features].map(([feature, by]) => `<tr><td>${esc(feature)}</td>${t.products.map((id) => cell(by[id])).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+  const body = Object.keys(claims).sort((a, b) => a - b).map((i) => {
+    const features = [...claims[i]], claim = claimAt(c, i);
+    return features.map(([feature, by], n) => `<tr>${n ? "" : `<td class="claimno" rowspan="${features.length}">${esc(claimNo(c, i))}</td>
+      <td class="claimtext" rowspan="${features.length}">${esc(claim.documented_claim || claim.market_language_claim || "")}</td>`}
+      <td class="feat">${esc(feature)}</td>${products.map((id) => hitCell(by[id], id)).join("")}</tr>`).join("");
   }).join("");
-  $("matrixBody").innerHTML = failed + tables || `<p class="empty">${state === "skipped" ? "No products matched, so there is nothing to compare."
+  const failed = c.feature_matrix_error ? `<p class="empty" style="color:var(--red)">${state === "partial" ? "Some checks failed: " : "The feature matrix failed: "}${esc(c.feature_matrix_error)}</p>` : "";
+  const table = body && `<div class="fm"><table><thead><tr><th>Claim</th><th>Claim text</th><th>Feature</th>${products.map((id) =>
+    `<th class="prod"><button type="button" data-match="${esc(id)}" title="${esc(names[id] || id)}">${esc(names[id] || id)}</button></th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>`;
+  $("matrixBody").innerHTML = failed + table || `<p class="empty">${state === "skipped" ? "No products matched, so there is nothing to compare."
     : "The feature matrix has not been built yet. It is built at the end of the analysis, when products matched."}</p>`;
-  $("matrixFoot").textContent = rows.length ? "“Yes” means the model is at least 50% confident that the product has the feature. Check the reasons yourself: the model can be wrong." : "";
+  $("matrixFoot").textContent = rows.length ? "✓ means the model is at least 50% confident that the product has the feature. Click a product or a cell for the reasons, and check them yourself: the model can be wrong." : "";
 }
+
+/* ---------------- match details window (products and patents) ---------------- */
+function openMatch(id) {
+  const c = (lastCase && lastCase.case) || {};
+  const f = (c.infringements || []).filter((x) => x && matchId(x) === id).sort((a, b) => (b.best_similarity_score || 0) - (a.best_similarity_score || 0))[0];
+  if (!f) { toast("The details of this match are not saved on the case."); return; }
+  const kind = f.product_id ? "Product" : "Patent", url = String(f.product_url || f.url || ""), risk = RISK[f.match_label] || ["", ""];
+  const own = (f.claims || []).map((x) => typeof x === "string" ? x : (x && (x.documented_claim || x.text)) || "").filter(Boolean);
+  const matches = (f.similar_claims || []).slice().sort((a, b) => (b.similarity_score || 0) - (a.similarity_score || 0));
+  const checks = f.product_id ? matrixRows(c).filter((r) => r.product_id === f.product_id).sort((a, b) => a.ref_claim_index - b.ref_claim_index) : [];
+  const score = pct(f.best_similarity_score);
+  $("mdContent").innerHTML = `<div class="md-head">
+      <button class="md-back" type="button" data-close>← Back to case details</button><button class="md-x" type="button" data-close aria-label="Close">×</button>
+      <h2 id="mdTitle">${esc(matchName(f))}</h2>
+      <div class="md-pills"><span class="pill medium">${kind}</span><span class="pill">Case: ${esc(c._id || caseId)}</span><span class="pill">${kind}: ${esc(id)}</span>
+        ${score == null ? "" : `<span class="pill ${risk[0]}">${risk[1] ? risk[1] + " risk · " : ""}${score}% similarity</span>`}</div></div>
+    <div class="md-body">
+      <div class="md-two"><div class="md-card"><small>Source</small><b>${esc(f.source || "—")}</b>${/^https?:/i.test(url) ? `<div><a href="${esc(url)}" target="_blank" rel="noopener">Open the ${kind.toLowerCase()} page</a></div>` : ""}</div>
+        <div class="md-card"><small>${kind} ID</small><b>${esc(id)}</b></div></div>
+      <details class="md-card gold" open><summary>${kind} claims (${own.length})</summary><ul>${own.map((x) => `<li>${esc(x)}</li>`).join("") || "<li>None saved.</li>"}</ul></details>
+      <details class="md-card gold" open><summary>Infringement details (${matches.length})</summary><ul>${matches.map((m) => `<li>
+        <b>${pct(m.similarity_score) ?? "—"}%</b> · your claim ${esc(claimNo(c, m.ref_claim_index))} ${m.match_label ? riskPill(m.match_label) : ""}
+        <p class="orig"><b>Your claim:</b> ${esc(claimAt(c, m.ref_claim_index).documented_claim || "")}</p><p class="orig"><b>${kind}:</b> ${esc(m.claim)}</p>
+        ${m.justification ? `<p class="orig"><b>Why:</b> ${esc(m.justification)}</p>` : ""}</li>`).join("") || "<li>No matching claims saved.</li>"}</ul></details>
+      ${checks.length ? `<details class="md-card gold" open><summary>Feature by feature (${checks.length})</summary><div style="overflow-x:auto"><table>
+        <thead><tr><th>Claim</th><th>Your feature</th><th>Product feature</th><th>Match</th><th>Why</th></tr></thead><tbody>${checks.map((r) => `<tr>
+        <td>${esc(claimNo(c, r.ref_claim_index))}</td><td>${esc(r.feature)}</td><td>${esc(r.inf_claim || "None found")}</td>${hitCell(r)}<td>${esc(r.possible_infringement_justification)}</td></tr>`).join("")}</tbody></table></div></details>` : ""}
+    </div>
+    <div class="md-foot"><button class="btn ghost" type="button" data-close>Close</button></div>`;
+  $("matchDialog").showModal();
+  document.querySelector("#mdContent .md-body").scrollTop = 0;
+}
+document.addEventListener("click", (e) => {
+  const open = e.target.closest("[data-match]");
+  if (open) openMatch(open.dataset.match);
+  else if (e.target.closest("[data-close]") || e.target === $("matchDialog")) $("matchDialog").close();
+});
 function phase(cat, label, flags, took, err) {
   flags = flags || {};
   const boxes = BUCKETS.map((b) => {
